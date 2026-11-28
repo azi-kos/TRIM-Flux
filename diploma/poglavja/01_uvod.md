@@ -1,46 +1,87 @@
-<!-- Cilj obsega: ~8–9 strani. Pregled literature, od splošnega k specifičnemu, konča z vrzeljo, ki jo zapolni naše delo.
-     Vsaka trditev o biologiji/metodah mora imeti vir [@...]. Slike rišemo sami (»prirejeno po [n]«). -->
+<!-- UVOD (Navodila FKKT 2026 + navodila Biokemija v1.2 + kontrolni seznam wiki FKKT)
+     - največ 1/3 oštevilčenih strani (pri 30 straneh največ 10); cilj 8–9 strani skupaj s slikami
+     - pregled literature od splošnega k specifičnemu, konča s problemom, ki ga rešuje delo
+     - vsaka trditev ima vir; citat [n] pred ločilom; vsi DOI preverjeni v Crossref (11. 11. 2026)
+     - nov izraz brez slovenskega ustreznika: ob prvi pojavitvi angl. izraz v oklepaju
+     - brez trpnika, brez »s pomočjo«, decimalna vejica, ločilo tisočic nad 9999
+     - besedilo je neodvisno od izbire metode za flukse (scFEA ali kontekstno specifični model z ftINIT)
+     - lastni sliki (po prvem krogu ocene, 18. 11. 2026): slika 1 (model TRIM in postopek napovedi),
+       slika 2 (modulni graf scFEA); sliko klonske ekspanzije smo zaradi obsega izpustili -->
 
 # Uvod
 
 ## Imunoterapija raka in limfociti T
 
-<!-- - zaviralci imunskih kontrolnih točk (anti-PD-1), odziv le pri delu bolnikov
-     - HNSCC: klinični kontekst, neoadjuvantna imunoterapija (kohorta GSE200996)
-     - vloga CD8+ in CD4+ celic T v protitumorskem odzivu -->
+Imunski sistem lahko prepozna in uniči rakave celice, vendar tumorji med razvojem pridobijo mehanizme, ki protitumorski odziv zavrejo. Med najpomembnejšimi je izkoriščanje imunskih kontrolnih točk (angl. *immune checkpoints*), to je zaviralnih receptorjev na limfocitih T, ki v zdravem organizmu omejujejo trajanje in jakost imunskega odziva ter preprečujejo avtoimunost [@pardoll2012]. Najbolj raziskani sta receptor programirane celične smrti 1 (angl. *programmed cell death protein 1*, PD-1) ter antigen 4, povezan s citotoksičnimi limfociti T (angl. *cytotoxic T-lymphocyte-associated protein 4*, CTLA-4). Oba zavirata aktivacijo in delovanje celic T. Monoklonska protitelesa, ki ju blokirajo, to zavoro sprostijo in obnovijo protitumorsko delovanje limfocitov T [@pardoll2012; @ribas2018].
+
+Zaviralci imunskih kontrolnih točk so v zadnjem desetletju spremenili zdravljenje več vrst raka. Trajno korist od njih ima le del bolnikov, zato raziskovalci iščejo značilnosti tumorja in imunskega sistema, ki bi odziv napovedale pred zdravljenjem ali zgodaj med njim [@ribas2018; @chen2017]. Chen in Mellman sta protitumorski odziv opisala kot zaporedje korakov: predstavitev tumorskih antigenov, aktivacija in namnožitev specifičnih celic T, njihovo potovanje v tumor, vstop vanj ter prepoznava in uničenje rakavih celic. Pri vsakem bolniku se lahko ta cikel ustavi na drugem koraku, kar deloma pojasni, zakaj se bolniki na isto zdravljenje odzovejo različno [@chen2017].
+
+Glavni izvajalci protitumorskega odziva so citotoksične celice T CD8+, ki prepoznajo tumorske antigene, predstavljene na molekulah poglavitnega histokompatibilnostnega kompleksa razreda I, in ubijejo tarčno celico. Celice T CD4+ odziv usmerjajo in vzdržujejo, med drugim z izločanjem citokinov in s spodbujanjem aktivacije drugih imunskih celic [@chen2017].
+
+Ploščatocelični karcinom glave in vratu (angl. *head and neck squamous cell carcinoma*, HNSCC) izvira iz sluznice ustne votline, žrela in grla. Raka ustne votline in grla povezujejo predvsem s kajenjem in uživanjem alkohola, raka žrela pa vse pogosteje z okužbo s humanim papilomavirusom, zato HNSCC delimo na HPV-pozitivnega in HPV-negativnega [@johnson2020]. Ameriška Uprava za hrano in zdravila (angl. *Food and Drug Administration*, FDA) je za zdravljenje ponovljenega ali razsejanega HNSCC odobrila zaviralca PD-1 nivolumab in pembrolizumab [@johnson2020]. Nivolumab je v randomizirani raziskavi III. faze pri bolnikih, pri katerih je bolezen napredovala po kemoterapiji s platino, podaljšal celokupno preživetje v primerjavi s standardnim zdravljenjem [@ferris2016]. Pri bolnikih, ki se na zdravljenje odzovejo, so odzivi praviloma trajni, vendar se večina bolnikov ne odzove [@johnson2020; @ferris2016].
+
+Odziv imunskega sistema na zdravljenje lahko neposredno spremljamo pri neoadjuvantni imunoterapiji, ki jo bolnik prejme pred kirurško odstranitvijo tumorja. Ta pristop omogoča, da raziskovalci istemu bolniku odvzamejo kri in tumorsko tkivo pred zdravljenjem in po njem ter primerjajo imunske celice v obeh časovnih točkah [@luoma2022].
 
 ## Receptor celic T in klonska ekspanzija
 
-<!-- - V(D)J rekombinacija, raznolikost TCR, regija CDR3β kot glavni določevalec specifičnosti
-     - klon = celice z istim TCR; klonska ekspanzija po aktivaciji
-     - ekspanzija v krvi/tumorju po terapiji kot korelat odziva (literatura) -->
+Vsaka celica T nosi receptor celic T (angl. *T-cell receptor*, TCR), ki določa, kateri antigen bo prepoznala. Večina celic T ima receptor iz verig α in β. Gena za obe verigi nastaneta med razvojem celice T v priželjcu s somatsko rekombinacijo genskih segmentov V, D in J (rekombinacija V(D)J). Na stikih segmentov se pri tem naključno dodajajo in odstranjujejo nukleotidi, zato nastane izjemno raznolik repertoar receptorjev [@davis1988]. Največ raznolikosti je zbrane v tretji regiji, ki določa komplementarnost (angl. *complementarity-determining region 3*, CDR3). Ta regija se neposredno stika s peptidom, vezanim na molekulo poglavitnega histokompatibilnostnega kompleksa, zato regija CDR3 verige β velja za glavni določevalec specifičnosti receptorja in je najpogostejša tarča sekvenciranja repertoarja [@davis1988; @pai2021].
 
-## Sekvenciranje posameznih celic: scRNA-seq in scTCR-seq
+Ko celica T prepozna svoj antigen in prejme dodatne aktivacijske signale, se začne hitro deliti. Vse hčerinske celice nosijo enak TCR in skupaj tvorijo klon. Povečanje števila celic klona imenujemo klonska ekspanzija (angl. *clonal expansion*); je neposreden odraz antigensko specifičnega odziva [@pai2021]. Zaporedje TCR deluje kot naravna črtna koda, s katero lahko sledimo istemu klonu skozi čas in med tkivi, na primer med krvjo in tumorjem [@pai2021].
 
-<!-- - 10x Genomics 5' + V(D)J, kaj dobimo (matrika štetij, kontigi)
-     - kontrola kakovosti: prazne kapljice, delež mitohondrijskih genov, normalizacija
-     - izzivi: redkost (dropout), paketni učinki, multipleksiranje -->
+Več raziskav povezuje klonsko ekspanzijo celic T z odzivom na zaviralce imunskih kontrolnih točk. Pri bolnikih z melanomom, ki so se odzvali na blokado PD-1, je bil repertoar celic T v tumorju že pred zdravljenjem bolj klonalen, med zdravljenjem pa se je število celic T CD8+ v tumorju povečalo [@tumeh2014]. Yost in sodelavci so primerjali tumorske celice T pri bolnikih s karcinomom kože pred blokado PD-1 in po njej. Po zdravljenju so se v tumorju namnožili predvsem kloni, ki jih pred zdravljenjem v tumorju niso zaznali, kar kaže, da odziv nosijo tudi celice T, ki pridejo v tumor od drugod [@yost2019]. Wu in sodelavci so pri več vrstah raka pokazali, da imajo bolniki, pri katerih se tumorski kloni namnožijo tudi v krvi in sosednjem normalnem tkivu, boljši klinični odziv. Klonska ekspanzija v periferni krvi je torej lahko neinvaziven pokazatelj dogajanja v tumorju [@wu2020].
 
-## Globoki generativni modeli za podatke posameznih celic
+Luoma in sodelavci so preučili bolnike z rakom ustne votline, ki so pred operacijo prejeli zaviralce imunskih kontrolnih točk. Z analizo posameznih celic iz krvi in tumorja pred zdravljenjem in po njem so ugotovili, da se po zdravljenju najprej namnožijo tkivne spominske celice T (angl. *tissue-resident memory T cells*) in da se odzivni kloni nahajajo tako v tumorju kot v krvi [@luoma2022]. Podatki te raziskave so javno dostopni in so osnova za model TRIM, ki ga opisujemo v nadaljevanju, ter za to delo. Izsledki naštetih raziskav kažejo, da je napoved, kateri kloni se bodo po zdravljenju namnožili, smiselna pot k razumevanju in napovedovanju odziva na imunoterapijo [@wu2020; @luoma2022].
 
-<!-- - avtokodirnik in VAE (ELBO, latentni prostor), scVI kot zgled
-     - multimodalni VAE (product/mixture of experts, povprečenje latentnih porazdelitev)
-     - TRIM: arhitektura, pogojevanje na tkivo in fazo zdravljenja, generiranje celic za napoved ekspanzije, psevdokloni -->
+## Sekvenciranje RNA in receptorjev celic T posameznih celic
 
-## Celični metabolizem limfocitov T
+Sekvenciranje RNA posameznih celic (angl. *single-cell RNA sequencing*, scRNA-seq) izmeri izražanje več tisoč genov v vsaki od več deset tisoč celic. Pri pogostem pristopu z mikrokapljicami vsako celico zapremo v kapljico z gelsko kroglico, ki nosi celično črtno kodo in edinstvene molekulske identifikatorje (angl. *unique molecular identifiers*, UMI). Črtna koda vsak prepis pripiše izvorni celici, identifikatorji UMI pa omogočajo štetje posameznih molekul mRNA [@zheng2017]. Rezultat je matrika števila prepisov za vsak gen v vsaki celici. Isti postopek lahko dopolnimo s ciljnim pomnoževanjem zaporedij TCR (scTCR-seq), tako da za vsako celico poleg transkriptoma dobimo še zaporedji verig α in β njenega receptorja [@pai2021]. Klonsko pripadnost celice tako neposredno povežemo z njenim funkcijskim stanjem [@pai2021].
 
-<!-- - metabolno preprogramiranje ob aktivaciji (glikoliza, OXPHOS, glutaminoliza), naivne vs efektorske vs spominske celice
-     - metabolizem v tumorskem mikrookolju (hipoksija, pomanjkanje glukoze), izčrpanost T-celic
-     - zakaj bi metabolno stanje lahko napovedovalo proliferacijo/ekspanzijo -->
+Podatki scRNA-seq so redki in šumni. V vsaki celici zajamemo le majhen del molekul mRNA, zato ima matrika veliko ničel, med katerimi so tudi geni, ki se v celici sicer izražajo. Na meritve vplivajo tudi tehnični dejavniki, kot so globina sekvenciranja, kakovost celic in serija, v kateri smo vzorce obdelali [@luecken2019]. Pred analizo zato podatke filtriramo (odstranimo prazne kapljice, poškodovane celice z velikim deležem mitohondrijskih prepisov in kapljice z dvema celicama), normaliziramo in po potrebi popravimo za paketne učinke (angl. *batch effects*) [@luecken2019].
 
-## Ocenjevanje metabolnih fluksov iz transkriptomskih podatkov
+Sekvencirane celice so le vzorec vseh celic T bolnika. Vzorec krvi vsebuje majhen del vseh celic T v telesu, zato večine klonov v vzorcu ne zaznamo, številne pa zaznamo le enkrat [@laydon2015]. Število celic klona v vzorcu je zato le ocena njegove pogostosti, ki je pri redkih klonih zelo negotova. Ekspanzijo klona med dvema časoma vzorčenja določimo s primerjavo števila ali deleža njegovih celic v obeh vzorcih [@yost2019; @wu2020].
 
-<!-- - genomski metabolni modeli (Human-GEM), stehiometrična matrika, FBA, pFBA
-     - kontekstno specifični modeli (iMAT, INIT/ftINIT, RAVEN)
-     - metode za posamezne celice: Compass, scFEA, METAFlux — prednosti in omejitve
-     - pravila GPR in ocene aktivnosti reakcij -->
+## Variacijski avtokodirniki za podatke posameznih celic
 
-## Vrzel v znanju
+Zaradi velike razsežnosti in šuma podatke scRNA-seq pogosto predstavimo v prostoru z bistveno manj razsežnostmi [@luecken2019]. Variacijski avtokodirnik (angl. *variational autoencoder*, VAE) je generativni model iz dveh nevronskih mrež. Kodirnik vsako opazovanje $x$ preslika v porazdelitev $q_\phi(z \mid x)$ latentne spremenljivke $z$, dekodirnik pa iz vzorca te porazdelitve rekonstruira opazovanje s porazdelitvijo $p_\theta(x \mid z)$. Model učimo z maksimizacijo spodnje meje logaritma verjetja podatkov (angl. *evidence lower bound*, ELBO) [@kingma2013]:
 
-<!-- 1 odstavek: TRIM uporablja le RNA + TCR; metabolna informacija ni eksplicitno vključena;
-     ni znano, ali fluksi kot dodatna modaliteta izboljšajo napoved klonske ekspanzije. -->
+$$\log p_\theta(x) \geq \mathbb{E}_{q_\phi(z \mid x)}\left[\log p_\theta(x \mid z)\right] - D_{\mathrm{KL}}\left(q_\phi(z \mid x)\,\|\,p(z)\right) \qquad (1)$$
+
+Prvi člen enačbe 1 meri, kako dobro dekodirnik rekonstruira podatke, drugi pa z Kullback-Leiblerjevo divergenco kaznuje odmik latentne porazdelitve od apriorne porazdelitve $p(z)$, običajno standardne normalne [@kingma2013]. Lopez in sodelavci so VAE prilagodili podatkom scRNA-seq z modelom scVI. Ta štetja prepisov modelira z ustrezno verjetnostno porazdelitvijo, upošteva različno globino sekvenciranja in paketne učinke ter v enem ogrodju omogoča združevanje podatkov, gručenje in iskanje različno izraženih genov [@lopez2018].
+
+## Model TRIM in napoved klonske ekspanzije
+
+He in sodelavci so razvili model TRIM (angl. *TCR-RNA Integrating Model*), pogojni multimodalni VAE, ki združuje podatke scRNA-seq in scTCR-seq [@he2026trim]. Vsako vrsto podatkov (modaliteto) model obdela z lastnim kodirnikom, obe pa preslika v skupen latentni prostor (slika 1). Celico predstavi z izražanjem genov in z zaporedjem regije CDR3 verige β. Zaporedje najprej zakodira s fizikalno-kemijskimi opisniki aminokislin in ga s konvolucijskim avtokodirnikom stisne v vektor. Model je pogojen na bolnika, tkivo (kri ali tumor) in čas vzorčenja (pred zdravljenjem ali po njem). Avtorji so ugotovili, da sama podobnost zaporedij TCR skoraj ni povezana z izražanjem genov in da modaliteti povezuje predvsem velikost klona. TRIM zato z dodatno kontrastno funkcijo izgube v rekonstrukciji TCR celice istega klona približa, celice različnih klonov pa razmakne [@he2026trim].
+
+Ključna lastnost modela TRIM je napovedovanje nemerjenih stanj. Model celico iz krvi pred zdravljenjem preslika v latentni prostor, pogoj »pred zdravljenjem« zamenja s pogojem »po zdravljenju« in iz dobljenega latentnega vektorja generira nove celice. Generirana zaporedja TCR združi v psevdoklone (angl. *pseudoclones*) in iz primerjave njihove velikosti z velikostjo klona pred zdravljenjem napove, ali se bo klon namnožil (slika 1) [@he2026trim].
+
+![Slika 1: Shema modela TRIM in napovedi klonske ekspanzije. Kodirnika za RNA in TCR celico preslikata v skupen latentni prostor, model pa je pogojen na bolnika, tkivo in čas vzorčenja. Za napoved model celice iz krvi pred zdravljenjem kodira s pogojem »pred zdravljenjem«, dekodira pa s pogojem »po zdravljenju«. Generirane vektorje TCR združi v psevdoklone in jih primerja s psevdokloni iz rekonstrukcije pred zdravljenjem. Prirejeno po [@he2026trim].](slike/shema_trim.png){width=100%}
+
+Kakovost takšne napovedi merimo s ploščino pod krivuljo ROC (angl. *area under the receiver operating characteristic curve*, AUC). Krivulja ROC (angl. *receiver operating characteristic*) prikazuje delež pravilno prepoznanih pozitivnih primerov v odvisnosti od deleža lažno pozitivnih pri vseh mogočih pragovih ocene. AUC je verjetnost, da model naključno izbranemu pozitivnemu primeru pripiše višjo oceno kot naključno izbranemu negativnemu. Vrednost 0,5 ustreza naključnemu ugibanju, vrednost 1 pa popolni razvrstitvi [@hanley1982]. He in sodelavci so model vrednotili s shemo »izpusti enega bolnika« (angl. *leave-one-patient-out*): učili so ga na podatkih vseh bolnikov razen enega, ga testirali na izpuščenem bolniku in postopek ponovili za vsakega bolnika. Klon je bil ekspandiran, če je imel v krvi po zdravljenju več celic kot pred njim, pri čemer so števili normalizirali s številom vseh celic ob vsakem času. Na podatkih bolnikov s HNSCC iz raziskave Luome in sodelavcev [@luoma2022] je TRIM na vseh tako dobljenih napovedih dosegel AUC 0,92. Izhodiščna klasifikatorja, metoda najbližjih sosedov in večplastni perceptron, naučena na izražanju genov, vložitvah TCR ali obojem, sta bila blizu naključnega ugibanja [@he2026trim]. Izhodišča, ki bi ekspanzijo napovedalo samo iz velikosti klona pred zdravljenjem, avtorji niso poročali. Geni, ki so k napovedi najbolj prispevali, so bili obogateni s programi celičnega cikla, citotoksičnosti, aktivacije in migracije [@he2026trim]. TRIM metabolnega stanja celice ne modelira eksplicitno.
+
+## Metabolizem limfocitov T
+
+Aktivacija celice T sproži obsežno metabolno preprogramiranje. Mirujoče naivne in spominske celice T porabijo malo energije, ki jo pridobivajo predvsem z oksidativno fosforilacijo in oksidacijo maščobnih kislin. Po prepoznavi antigena se celica začne hitro deliti in izločati efektorske molekule, zato močno poveča privzem glukoze in glutamina ter preklopi na aerobno glikolizo, podobno kot rakave celice [@pearce2013; @buck2015]. Glikoliza in z njo povezane poti, kot sta pentozafosfatna pot in sinteza serina, poleg energije zagotavljajo gradnike za sintezo nukleotidov, aminokislin in lipidov, ki jih celica potrebuje za delitev [@buck2015; @chapman2020]. Pomemben regulator tega preklopa je transkripcijski dejavnik Myc: brez njega aktivirane celice T ne povečajo glikolize in glutaminolize, njihova rast in delitev pa sta zavrti [@wang2011]. Naivne, efektorske in spominske celice T se torej razlikujejo tudi po metabolnem programu. Metabolizem ne sledi le aktivaciji, temveč aktivno usmerja odločitve o usodi celice [@buck2015; @chapman2020].
+
+V tumorskem mikrookolju so celice T izpostavljene pomanjkanju hranil, hipoksiji in kopičenju presnovkov, kot je laktat. Tumorske celice porabljajo glukozo in s tem omejijo glikolizo infiltriranih celic T, kar zmanjša njihovo efektorsko delovanje in prispeva k napredovanju tumorja [@chang2015]. Ob dolgotrajni izpostavljenosti antigenu celice T postopoma izgubijo efektorske funkcije in sposobnost delitve ter trajno izražajo zaviralne receptorje, kot je PD-1. To stanje imenujemo izčrpanost celic T (angl. *T-cell exhaustion*); izčrpane celice imajo spremenjen tudi metabolizem [@wherry2015]. Signalizacija PD-1 sama neposredno zavira glikolizo ter spodbuja lipolizo in oksidacijo maščobnih kislin [@patsoukis2015]. Blokada PD-1 bi zato lahko deloma delovala prek obnove metabolne zmogljivosti celic T [@chang2015; @patsoukis2015].
+
+Neposredno merjenje metabolizma posameznih celic iz kliničnih vzorcev je težavno, izražanje metabolnih genov pa je v podatkih scRNA-seq dostopno. Metabolno aktivnost celic zato lahko ocenimo posredno iz transkriptoma, če upoštevamo zgradbo metabolne mreže [@wagner2021; @alghamdi2021].
+
+## Ocenjevanje metabolnih fluksov iz podatkov posameznih celic
+
+Genomski metabolni model (angl. *genome-scale metabolic model*, GEM) je matematični opis vseh znanih metabolnih reakcij organizma. Vsebuje seznam presnovkov in reakcij, njihovo stehiometrijo, celične predelke ter pravila, ki povezujejo gene z reakcijami (angl. *gene–protein–reaction rules*, pravila GPR). Pravila GPR so logični izrazi, ki povedo, kateri genski produkti katalizirajo reakcijo: izoencime povezuje operator ALI, podenote encimskih kompleksov pa operator IN [@thiele2010]. Za človeka je na voljo model Human-GEM, ki združuje in usklajuje prejšnje modele človeškega metabolizma v enoten model z več tisoč reakcijami, presnovki in geni. Avtorji ga razvijajo odprto v javnem repozitoriju z nadzorom različic, kar raziskovalni skupnosti omogoča sprotno popravljanje in dopolnjevanje [@robinson2020].
+
+Osnova analize modelov GEM je stehiometrična matrika $S$, katere vrstice predstavljajo presnovke, stolpci pa reakcije. Predpostavimo stacionarno stanje, v katerem se koncentracije notranjih presnovkov ne spreminjajo, zato mora vektor fluksov $v$ zadoščati enačbi [@orth2010]
+
+$$S v = 0 \qquad (2)$$
+
+Spodnje in zgornje meje posameznih fluksov izražajo ireverzibilnost reakcij in razpoložljivost hranil. Ker je reakcij več kot presnovkov, ima sistem neskončno mnogo rešitev. Analiza ravnovesja fluksov (angl. *flux balance analysis*) med njimi z linearnim programiranjem izbere tisto, ki maksimizira izbrano ciljno funkcijo, na primer nastanek biomase [@orth2010]. Splošni model, kot je Human-GEM, vsebuje reakcije vseh človeških celic, posamezna celica ali tkivo pa jih uporablja le del [@gustafsson2023]. Metode za izdelavo kontekstno specifičnih modelov, kot sta iMAT [@shlomi2008] in INIT [@agren2012], zato iz splošnega modela na podlagi izražanja genov izluščijo podmrežo reakcij, ki so v danem tkivu verjetno aktivne. Algoritem ftINIT iz programskega paketa RAVEN [@wang2018raven] je različica metode INIT, prilagojena za podatke scRNA-seq; Gustafsson in sodelavci so z njim izdelali modele za posamezne celične tipe [@gustafsson2023].
+
+Za oceno metabolne aktivnosti posameznih celic so raziskovalci razvili več metod, ki se razlikujejo po tem, koliko zgradbe metabolne mreže upoštevajo. Compass za vsako celico iz izražanja genov oceni, kako zlahka celica izvede posamezno reakcijo v okviru omejitev genomskega metabolnega modela; z njim so avtorji odkrili metabolne regulatorje patogenosti celic Th17 [@wagner2021]. METAFlux iz izražanja genov s pravili GPR izračuna ocene aktivnosti reakcij, z njimi omeji flukse v modelu Human-GEM in nato z optimizacijo oceni porazdelitev fluksov za vzorec ali skupino celic [@huang2023].
+
+Metoda scFEA (angl. *single-cell flux estimation analysis*), ki smo jo uporabili v tem delu, metabolno mrežo poenostavi [@alghamdi2021]. Reakcije človeškega metabolizma združi v metabolne module, na primer v posamezne odseke glikolize ali cikla citronske kisline, ki jih med seboj povezujejo presnovki (slika 2). Za vsak modul je znan nabor genov, katerih produkti katalizirajo njegove reakcije. scFEA flukse oceni z grafovsko nevronsko mrežo, ki ima za vsak modul svojo manjšo mrežo; ta iz izražanja genov modula v celici izračuna fluks skozi modul. Mreža se uči brez meritev fluksov: v vsaki celici naj bo za vsak presnovek vsota fluksov modulov, ki ga tvorijo, čim bolj enaka vsoti fluksov modulov, ki ga porabijo, kar je oslabljena oblika pogoja iz enačbe 2 na ravni modulov. Fluksi morajo biti poleg tega nenegativni in povezani z izražanjem genov modulov [@alghamdi2021]. Rezultat je za vsako celico vektor fluksov skozi module, ki celico opiše z bistveno manj spremenljivkami kot transkriptom.
+
+![Slika 2: Shema metode scFEA. Metabolna mreža je poenostavljena v graf, v katerem so metabolni moduli (pravokotniki) povezani prek presnovkov (krogi). Za vsak modul manjša nevronska mreža iz izražanja genov modula v celici oceni fluks skozi modul. Mreže se učijo tako, da je za vsak presnovek vsota dotokov čim bolj enaka vsoti odtokov. Primer je poenostavljen: v scFEA je glikoliza razdeljena na več modulov. Prirejeno po [@alghamdi2021].](slike/shema_scfea.png){width=100%}
+
+## Metabolna informacija in napoved klonske ekspanzije
+
+Model TRIM napove ekspanzijo klonov iz transkriptoma in receptorja celic T v krvi pred zdravljenjem, metabolnega stanja celice pa ne modelira eksplicitno [@he2026trim]. Delitev aktiviranih celic T je metabolno zahtevna, signalizacija PD-1 pa njihov metabolizem zavira [@buck2015; @patsoukis2015]. scFEA oceni flukse za vsako celico posebej in celico opiše z razmeroma majhnim številom metabolnih modulov [@alghamdi2021], zato ga lahko v multimodalni model vključimo kot dodatno modaliteto na ravni posameznih celic. Ni pa znano, ali takšna metabolna predstavitev celice vsebuje informacijo o klonski ekspanziji, ki je transkriptom in receptor celic T še ne vsebujeta, in ali njena vključitev v multimodalni generativni model izboljša napoved odziva celic T na imunoterapijo.
