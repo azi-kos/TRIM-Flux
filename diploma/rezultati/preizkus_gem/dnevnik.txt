@@ -1,0 +1,113 @@
+[08:47:05 +    0 s] Python 3.13.18 | numpy 2.4.6 | scipy 1.16.3 | sklearn 1.6.1 | pandas 2.3.3
+[08:47:05 +    0 s] Podatki: /content/data/processed | izhod: /content/izhod/20261129-084705
+[08:47:05 +    0 s] Izbranih celic: 15500 pri 24 bolnikih; iz klonov z eno celico: 12609, od tega ekspandiranih 70 pri 18 bolnikih
+[08:47:07 +    1 s] RNA: vse celice (69930, 36601), izbrane (15500, 36601), 1423 zaznanih genov na celico
+[08:47:14 +    9 s] Human-GEM 2.1.1 (2026-10-07): 12748 reakcij, 2870 genov; metabolnih reakcij z GPR 5395, različnih pravil 1415, podsistemov 134; genov v pravilih 1979, od tega v naših podatkih 1972; vseh genov Human-GEM v naših podatkih 2863
+[08:47:15 +    9 s]   prag zaznavnosti v celicah T 0.005: 1900 genov prisotnih, 1086 pravil izvedljivih
+[08:47:15 +    9 s]   prag zaznavnosti v celicah T 0.010: 1799 genov prisotnih, 1042 pravil izvedljivih
+[08:47:15 +    9 s]   prag zaznavnosti v celicah T 0.020: 1678 genov prisotnih, 992 pravil izvedljivih
+[08:47:15 +    9 s]   prag zaznavnosti v celicah T 0.050: 1358 genov prisotnih, 825 pravil izvedljivih
+[08:47:15 +    9 s] Splošni GEM: 1028 pravil, 109 podsistemov | celice T: 1005 pravil, 106 podsistemov
+[08:47:19 +   14 s] Vse celice: prehod 1 končan
+[08:47:24 +   19 s] Vse celice: prehod 2 končan
+[08:47:25 +   19 s]   data_gem_podsistemi.pkl: (69930, 109)
+[08:47:25 +   19 s]   data_gem_podsistemi_T.pkl: (69930, 106)
+[08:49:02 +  117 s] PCA naborov genov: vsi_geni 14913, metabolni 2044, nemetabolni 12869, nakljucni_0 2044, nakljucni_1 2044, nakljucni_2 2044, nakljucni_3 2044, nakljucni_4 2044, nakljucni_5 2044, nakljucni_6 2044, nakljucni_7 2044, nakljucni_8 2044, nakljucni_9 2044
+[08:49:12 +  126 s]   naključna zamenjava 0: 1033 pravil, 109 podsistemov
+[08:49:14 +  128 s]   naključna zamenjava 1: 1026 pravil, 109 podsistemov
+[08:49:17 +  131 s]   naključna zamenjava 2: 1031 pravil, 109 podsistemov
+[08:49:20 +  135 s]   naključna zamenjava 3: 1030 pravil, 109 podsistemov
+[08:49:22 +  137 s]   naključna zamenjava 4: 1026 pravil, 109 podsistemov
+[08:49:25 +  140 s]   naključna zamenjava 5: 1027 pravil, 110 podsistemov
+[08:49:28 +  142 s]   naključna zamenjava 6: 1026 pravil, 109 podsistemov
+[08:49:31 +  146 s]   naključna zamenjava 7: 1030 pravil, 109 podsistemov
+[08:49:33 +  148 s]   naključna zamenjava 8: 1029 pravil, 109 podsistemov
+[08:49:36 +  151 s]   naključna zamenjava 9: 1028 pravil, 109 podsistemov
+[08:49:36 +  151 s] Značilke Human-GEM izračunane
+[08:49:40 +  154 s] Programi UCell: ['naivne_cm', 'citotoksicnost', 'terminalni_efektor', 'tkivna_rezidencnost', 'aktivacija', 'izcrpanost', 'proliferacija', 'treg', 'ifn_odziv', 'mait', 'stres']
+/usr/local/lib/python3.13/dist-packages/celltypist/classifier.py:11: FutureWarning: `__version__` is deprecated, use `importlib.metadata.version('scanpy')` instead
+  from scanpy import __version__ as scv
+[08:49:48 +  163 s] CellTypist 1.7.1, model Immune_All_Low.pkl: 98 tipov, 6147 od 6639 genov v naših podatkih
+[08:50:02 +  177 s] CellTypist, najpogostejši tipi: Tcm/Naive helper T cells 8235, Tem/Effector helper T cells 2099, Tem/Temra cytotoxic T cells 1789, Tem/Trm cytotoxic T cells 1479, Tcm/Naive cytotoxic T cells 1059, Regulatory T cells 607, CRTAM+ gamma-delta T cells 95, MAIT cells 66
+[08:50:05 +  179 s] Zagonov scFEA: 3
+[08:50:05 +  179 s] Značilke: vsi_geni 30, metabolni 30, nemetabolni 30, nakljucni_0 30, nakljucni_1 30, nakljucni_2 30, nakljucni_3 30, nakljucni_4 30, nakljucni_5 30, nakljucni_6 30, nakljucni_7 30, nakljucni_8 30, nakljucni_9 30, gem_ras 30, gem_podsistemi 30, gem_ras_T 30, gem_podsistemi_T 30, gem_podsistemi_T_vsi 106, gem_podsistemi_T_glajeno 30, gem_ras_nakljucni_0 30, gem_podsistemi_nakljucni_0 30, gem_ras_nakljucni_1 30, gem_podsistemi_nakljucni_1 30, gem_ras_nakljucni_2 30, gem_podsistemi_nakljucni_2 30, gem_ras_nakljucni_3 30, gem_podsistemi_nakljucni_3 30, gem_ras_nakljucni_4 30, gem_podsistemi_nakljucni_4 30, gem_ras_nakljucni_5 30, gem_podsistemi_nakljucni_5 30, gem_ras_nakljucni_6 30, gem_podsistemi_nakljucni_6 30, gem_ras_nakljucni_7 30, gem_podsistemi_nakljucni_7 30, gem_ras_nakljucni_8 30, gem_podsistemi_nakljucni_8 30, gem_ras_nakljucni_9 30, gem_podsistemi_nakljucni_9 30, programi 11, celltypist 30, stanja 41, trim_rna_pca 30, fluksi 30, tcr 30, cd8 1, kakovost 2, stanja+gem_podsistemi_T 71, vsi_geni+gem_podsistemi_T 60, vsi_geni+stanja 71
+[08:51:46 +  281 s] LOPO končan
+                     znacilke   auc  boot_sp  boot_zg  n_stolpcev  n_bolnikov  n_eksp  n_celic
+                     vsi_geni 0.890    0.814    0.936        30.0          18      70     9694
+                    metabolni 0.868    0.815    0.904        30.0          18      70     9694
+                  nemetabolni 0.895    0.818    0.942        30.0          18      70     9694
+                  nakljucni_0 0.894    0.831    0.936        30.0          18      70     9694
+                  nakljucni_1 0.896    0.826    0.939        30.0          18      70     9694
+                  nakljucni_2 0.884    0.826    0.924        30.0          18      70     9694
+                  nakljucni_3 0.905    0.844    0.942        30.0          18      70     9694
+                  nakljucni_4 0.873    0.812    0.918        30.0          18      70     9694
+                  nakljucni_5 0.885    0.809    0.937        30.0          18      70     9694
+                  nakljucni_6 0.897    0.847    0.932        30.0          18      70     9694
+                  nakljucni_7 0.905    0.855    0.942        30.0          18      70     9694
+                  nakljucni_8 0.891    0.826    0.933        30.0          18      70     9694
+                  nakljucni_9 0.897    0.837    0.935        30.0          18      70     9694
+                      gem_ras 0.815    0.747    0.868        30.0          18      70     9694
+               gem_podsistemi 0.688    0.602    0.760        30.0          18      70     9694
+                    gem_ras_T 0.817    0.766    0.861        30.0          18      70     9694
+             gem_podsistemi_T 0.705    0.624    0.769        30.0          18      70     9694
+         gem_podsistemi_T_vsi 0.681    0.617    0.743       106.0          18      70     9694
+     gem_podsistemi_T_glajeno 0.860    0.778    0.914        30.0          18      70     9694
+          gem_ras_nakljucni_0 0.852    0.769    0.906        30.0          18      70     9694
+   gem_podsistemi_nakljucni_0 0.794    0.718    0.844        30.0          18      70     9694
+          gem_ras_nakljucni_1 0.879    0.807    0.924        30.0          18      70     9694
+   gem_podsistemi_nakljucni_1 0.749    0.661    0.819        30.0          18      70     9694
+          gem_ras_nakljucni_2 0.785    0.670    0.866        30.0          18      70     9694
+   gem_podsistemi_nakljucni_2 0.604    0.542    0.670        30.0          18      70     9694
+          gem_ras_nakljucni_3 0.871    0.819    0.910        30.0          18      70     9694
+   gem_podsistemi_nakljucni_3 0.695    0.600    0.777        30.0          18      70     9694
+          gem_ras_nakljucni_4 0.847    0.789    0.893        30.0          18      70     9694
+   gem_podsistemi_nakljucni_4 0.742    0.686    0.804        30.0          18      70     9694
+          gem_ras_nakljucni_5 0.834    0.779    0.890        30.0          18      70     9694
+   gem_podsistemi_nakljucni_5 0.739    0.686    0.799        30.0          18      70     9694
+          gem_ras_nakljucni_6 0.845    0.772    0.904        30.0          18      70     9694
+   gem_podsistemi_nakljucni_6 0.773    0.672    0.841        30.0          18      70     9694
+          gem_ras_nakljucni_7 0.802    0.722    0.863        30.0          18      70     9694
+   gem_podsistemi_nakljucni_7 0.703    0.644    0.758        30.0          18      70     9694
+          gem_ras_nakljucni_8 0.841    0.782    0.888        30.0          18      70     9694
+   gem_podsistemi_nakljucni_8 0.617    0.550    0.684        30.0          18      70     9694
+          gem_ras_nakljucni_9 0.829    0.761    0.876        30.0          18      70     9694
+   gem_podsistemi_nakljucni_9 0.732    0.641    0.803        30.0          18      70     9694
+                     programi 0.881    0.824    0.930        11.0          18      70     9694
+                   celltypist 0.874    0.815    0.918        30.0          18      70     9694
+                       stanja 0.869    0.814    0.914        41.0          18      70     9694
+                 trim_rna_pca 0.902    0.845    0.937        30.0          18      70     9694
+                       fluksi 0.627    0.540    0.708        30.0          18      70     9694
+                          tcr 0.522    0.459    0.596        30.0          18      70     9694
+                          cd8 0.792    0.730    0.847         1.0          18      70     9694
+                     kakovost 0.753    0.650    0.825         2.0          18      70     9694
+      stanja+gem_podsistemi_T 0.823    0.751    0.876        71.0          18      70     9694
+    vsi_geni+gem_podsistemi_T 0.851    0.756    0.916        60.0          18      70     9694
+              vsi_geni+stanja 0.844    0.767    0.899        71.0          18      70     9694
+               nakljucni_povp 0.893    0.837    0.929         NaN          18      70     9694
+       gem_ras_nakljucni_povp 0.838    0.781    0.883         NaN          18      70     9694
+gem_podsistemi_nakljucni_povp 0.715    0.668    0.752         NaN          18      70     9694
+                        a                             b  auc_a  auc_b  razlika  boot_sp  boot_zg  boot_p
+                metabolni                nakljucni_povp  0.868  0.893   -0.025   -0.042   -0.001   0.043
+                metabolni                      vsi_geni  0.868  0.890   -0.022   -0.056    0.033   0.360
+                  gem_ras        gem_ras_nakljucni_povp  0.815  0.838   -0.023   -0.063    0.017   0.285
+           gem_podsistemi gem_podsistemi_nakljucni_povp  0.688  0.715   -0.027   -0.103    0.040   0.448
+                gem_ras_T                       gem_ras  0.817  0.815    0.002   -0.015    0.024   0.871
+         gem_podsistemi_T                gem_podsistemi  0.705  0.688    0.017   -0.009    0.042   0.196
+ gem_podsistemi_T_glajeno              gem_podsistemi_T  0.860  0.705    0.155    0.084    0.215   0.001
+     gem_podsistemi_T_vsi              gem_podsistemi_T  0.681  0.705   -0.024   -0.083    0.047   0.513
+                gem_ras_T                      vsi_geni  0.817  0.890   -0.073   -0.120    0.000   0.051
+         gem_podsistemi_T                      vsi_geni  0.705  0.890   -0.185   -0.237   -0.129   0.000
+                gem_ras_T                     metabolni  0.817  0.868   -0.051   -0.081   -0.008   0.019
+                gem_ras_T                        fluksi  0.817  0.627    0.189    0.107    0.272   0.000
+         gem_podsistemi_T                        fluksi  0.705  0.627    0.078   -0.013    0.148   0.092
+         gem_podsistemi_T                        stanja  0.705  0.869   -0.164   -0.217   -0.116   0.000
+                   stanja                      vsi_geni  0.869  0.890   -0.021   -0.059    0.042   0.416
+               celltypist                      programi  0.874  0.881   -0.007   -0.046    0.033   0.718
+  stanja+gem_podsistemi_T                        stanja  0.823  0.869   -0.047   -0.088   -0.013   0.003
+vsi_geni+gem_podsistemi_T                      vsi_geni  0.851  0.890   -0.039   -0.085   -0.005   0.021
+          vsi_geni+stanja                      vsi_geni  0.844  0.890   -0.046   -0.074   -0.018   0.001
+                   fluksi                nakljucni_povp  0.627  0.893   -0.265   -0.329   -0.196   0.000
+                 vsi_geni                  trim_rna_pca  0.890  0.902   -0.012   -0.051    0.009   0.428
+                 vsi_geni                      kakovost  0.890  0.753    0.137    0.067    0.214   0.000
+                 vsi_geni                           cd8  0.890  0.792    0.098    0.034    0.145   0.007
+[08:51:49 +  284 s] Shranjeno v /content/izhod/20261129-084705

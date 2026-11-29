@@ -1,0 +1,68 @@
+[13:54:00 +    0 s] Python 3.13.16 | numpy 2.4.6 | scipy 1.16.3 | sklearn 1.6.1 | pandas 2.3.3
+[13:54:01 +    1 s] Izbranih celic 15500, z eno celico 12609, ekspandiranih 70; bolnikov z obema razredoma 18
+[13:54:09 +    9 s] Graf: {'reakcij': 11031, 'metabolitov_v_povezavah': 8057, 'povezav': 113744, 'komponent': 762, 'najvecja_komponenta': 9758, 'osamljenih': 445}
+[13:54:10 +   10 s] Pravil GPR 1893 (s signalom 1668), reakcij z GPR in signalom 6810 od 11031
+[13:54:22 +   22 s] RAS in kontrole izračunani
+[14:01:43 +  463 s] Nabori brez učenja izračunani: vsi_geni 30, trim_rna_pca 30, programi 11, gpr 30, sgc 30, sgc_premesan_0 30, gpr_nakljucni_0 30, sgc_nakljucni_0 30, sgc_premesan_1 30, gpr_nakljucni_1 30, sgc_nakljucni_1 30, sgc_premesan_2 30, gpr_nakljucni_2 30, sgc_nakljucni_2 30, sgc_premesan_3 30, gpr_nakljucni_3 30, sgc_nakljucni_3 30, sgc_premesan_4 30, gpr_nakljucni_4 30, sgc_nakljucni_4 30, sgc_premesan_5 30, gpr_nakljucni_5 30, sgc_nakljucni_5 30, sgc_premesan_6 30, gpr_nakljucni_6 30, sgc_nakljucni_6 30, sgc_premesan_7 30, gpr_nakljucni_7 30, sgc_nakljucni_7 30, sgc_premesan_8 30, gpr_nakljucni_8 30, sgc_nakljucni_8 30, sgc_premesan_9 30, gpr_nakljucni_9 30, sgc_nakljucni_9 30
+[14:02:06 +  486 s] LOPO za nabore brez učenja končan
+[14:02:08 +  488 s] torch 2.14.1+cu130, naprava cuda (NVIDIA L4)
+/content/preizkus_gnn.py:281: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:49.)
+  check_invariants=True).coalesce().to_sparse_csr().to(dev)
+[14:02:08 +  488 s] GNN: 11031 vozlišč, branje po 143 podsistemih
+[14:02:44 +  524 s]   skupni_vsi: 36 s
+[14:34:15 + 2415 s]   gnn: 1891 s
+[15:05:47 + 4307 s]   skupni_vsi_gnn: 1892 s
+[15:37:18 + 6198 s]   gnn_premesan: 1892 s
+[16:08:52 + 8092 s]   skupni_vsi_gnn_premesan: 1894 s
+[16:40:24 + 9984 s]   gnn_nakljucni: 1892 s
+[17:11:56 +11877 s]   skupni_vsi_gnn_nakljucni: 1893 s
+                      nabor   auc  boot_sp  boot_zg  n_bolnikov  n_eksp  n_celic
+                   vsi_geni 0.890    0.814    0.936          18      70     9694
+               trim_rna_pca 0.902    0.845    0.937          18      70     9694
+                   programi 0.881    0.824    0.930          18      70     9694
+                        gpr 0.759    0.719    0.800          18      70     9694
+                        sgc 0.697    0.589    0.776          18      70     9694
+                 skupni_vsi 0.882    0.807    0.934          18      70     9694
+                        gnn 0.691    0.612    0.769          18      70     9694
+             skupni_vsi_gnn 0.769    0.701    0.835          18      70     9694
+               gnn_premesan 0.672    0.593    0.738          18      70     9694
+    skupni_vsi_gnn_premesan 0.763    0.666    0.829          18      70     9694
+              gnn_nakljucni 0.724    0.645    0.779          18      70     9694
+   skupni_vsi_gnn_nakljucni 0.781    0.693    0.840          18      70     9694
+      vsi_geni+trim_rna_pca 0.904    0.837    0.944          18      70     9694
+          vsi_geni+programi 0.909    0.854    0.943          18      70     9694
+               vsi_geni+gpr 0.895    0.839    0.933          18      70     9694
+               vsi_geni+sgc 0.850    0.761    0.912          18      70     9694
+               vsi_geni+gnn 0.849    0.789    0.900          18      70     9694
+      vsi_geni+gnn_premesan 0.851    0.766    0.907          18      70     9694
+     vsi_geni+gnn_nakljucni 0.860    0.778    0.912          18      70     9694
+         gpr_nakljucni_povp 0.775    0.718    0.813          18      70     9694
+         sgc_nakljucni_povp 0.739    0.690    0.774          18      70     9694
+          sgc_premesan_povp 0.704    0.671    0.745          18      70     9694
+vsi_geni+gpr_nakljucni_povp 0.885    0.822    0.925          18      70     9694
+vsi_geni+sgc_nakljucni_povp 0.876    0.814    0.917          18      70     9694
+ vsi_geni+sgc_premesan_povp 0.878    0.829    0.915          18      70     9694
+                    a                           b  auc_a  auc_b  razlika  boot_sp  boot_zg  boot_p
+                  gpr          gpr_nakljucni_povp  0.759  0.775   -0.017   -0.053    0.039   0.506
+                  sgc                         gpr  0.697  0.759   -0.062   -0.167    0.014   0.122
+                  sgc           sgc_premesan_povp  0.697  0.704   -0.007   -0.114    0.068   0.868
+                  sgc          sgc_nakljucni_povp  0.697  0.739   -0.042   -0.127    0.023   0.233
+                  gnn                gnn_premesan  0.691  0.672    0.019   -0.058    0.105   0.663
+                  gnn               gnn_nakljucni  0.691  0.724   -0.033   -0.117    0.062   0.497
+                  gnn                         gpr  0.691  0.759   -0.067   -0.133   -0.005   0.039
+                  gnn                    vsi_geni  0.691  0.890   -0.199   -0.287   -0.098   0.001
+         vsi_geni+gpr                    vsi_geni  0.895  0.890    0.005   -0.014    0.037   0.712
+         vsi_geni+gpr vsi_geni+gpr_nakljucni_povp  0.895  0.885    0.010   -0.004    0.028   0.133
+         vsi_geni+sgc                    vsi_geni  0.850  0.890   -0.040   -0.081   -0.006   0.025
+         vsi_geni+sgc  vsi_geni+sgc_premesan_povp  0.850  0.878   -0.029   -0.078    0.006   0.114
+         vsi_geni+sgc vsi_geni+sgc_nakljucni_povp  0.850  0.876   -0.026   -0.066    0.007   0.125
+         vsi_geni+gnn                    vsi_geni  0.849  0.890   -0.041   -0.080    0.006   0.076
+         vsi_geni+gnn       vsi_geni+gnn_premesan  0.849  0.851   -0.002   -0.034    0.042   0.958
+         vsi_geni+gnn      vsi_geni+gnn_nakljucni  0.849  0.860   -0.011   -0.051    0.041   0.696
+       skupni_vsi_gnn                  skupni_vsi  0.769  0.882   -0.113   -0.186   -0.031   0.005
+       skupni_vsi_gnn     skupni_vsi_gnn_premesan  0.769  0.763    0.006   -0.075    0.104   0.887
+       skupni_vsi_gnn    skupni_vsi_gnn_nakljucni  0.769  0.781   -0.012   -0.090    0.071   0.813
+           skupni_vsi                    vsi_geni  0.882  0.890   -0.008   -0.037    0.018   0.607
+    vsi_geni+programi                    vsi_geni  0.909  0.890    0.019   -0.003    0.059   0.138
+vsi_geni+trim_rna_pca                    vsi_geni  0.904  0.890    0.014    0.004    0.031   0.003
+[17:12:01 +11881 s] Shranjeno v /content/izhod_gnn/20261129-135400
