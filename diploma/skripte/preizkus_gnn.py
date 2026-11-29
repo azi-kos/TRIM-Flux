@@ -15,9 +15,10 @@ Nabori (logistična regresija LOPO, kot v preizkus_gem.py, vsak nabor 30 glavnih
   gpr                                RAS vseh reakcij grafa (brez grafa)
   sgc                                linearni GNN brez učenja (SGC): RAS · Â^K
 GNN z učenjem (PyTorch, GPU), za vsakega bolnika naučen na ostalih bolnikih, povprečje N_SEMEN semen:
-  gnn                                2 sloja GCN na grafu reakcij, pozornostno in povprečno združevanje, logit
+  gnn                                2 sloja GCN na grafu reakcij, branje po podsistemih, logit
   skupni_vsi_gnn                     isti GNN + 30 glavnih komponent vseh genov v isti glavi (RNA in GEM skupaj)
   skupni_vsi                         ista glava in učenje samo na vseh genih (osnova za skupni model)
+  (vozlišče: z-RAS · w + vgradnja reakcije; branje: povprečje vhodnega in razširjenega signala po podsistemih)
 Pozno združevanje: vsi_geni+X = vsota z-vrednosti ocen obeh modelov znotraj bolnika (brez oznak).
 Kontroli za vsak nabor z GEM:
   *_premesan    ista topologija grafa, vrednosti RAS naključno premešane med reakcijami z GPR
@@ -63,7 +64,7 @@ EPOHE = 15
 VELIKOST_SVEZNJA = 256
 SKRITE = 16
 UCNA_HITROST = 2e-3
-UTEZNI_RAZPAD = 1e-4
+UTEZNI_RAZPAD = 1e-2
 IZPUST = 0.2
 SEME = 0
 
@@ -279,6 +280,14 @@ def main():
         A_t = torch.sparse_coo_tensor(np.vstack([Ac.row, Ac.col]), Ac.data, Ac.shape, dtype=torch.float32,
                                       check_invariants=True).coalesce().to_sparse_csr().to(dev)
         N = len(rxns)
+        pod = pd.Series([podsistem(r) or 'brez' for r in rxns])
+        kode, imena_pod = pd.factorize(pod)
+        n_pod = len(imena_pod)
+        Pm = sparse.csr_matrix((1 / pod.map(pod.value_counts()).to_numpy(), (kode, np.arange(N))), shape=(n_pod, N))
+        Pc = Pm.tocoo()
+        P_t = torch.sparse_coo_tensor(np.vstack([Pc.row, Pc.col]), Pc.data, Pc.shape, dtype=torch.float32,
+                                      check_invariants=True).coalesce().to_sparse_csr().to(dev)
+        log(f'GNN: {N} vozlišč, branje po {n_pod} podsistemih')
 
         class GNN(nn.Module):
             def __init__(self, z_grafom, d_g):
@@ -289,9 +298,8 @@ def main():
                     self.w_x = nn.Parameter(0.1 * torch.randn(SKRITE))
                     self.c = nn.Parameter(0.1 * torch.randn(N, SKRITE))   # vgradnja reakcije
                     self.l1, self.l2 = nn.Linear(SKRITE, SKRITE), nn.Linear(SKRITE, SKRITE)
-                    self.q = nn.Linear(SKRITE, 1)
                     self.izpust = nn.Dropout(IZPUST)
-                    d += 2 * SKRITE
+                    d += 2 * SKRITE * n_pod
                 self.glava = nn.Linear(d + d_g, 1)
 
             def sirjenje(self, h):
@@ -302,11 +310,13 @@ def main():
             def forward(self, x, g):
                 deli = []
                 if self.z_grafom:
-                    h = x[..., None] * self.w_x + self.c
-                    h = self.izpust(torch.relu(self.l1(self.sirjenje(h))))
+                    h0 = x[..., None] * self.w_x + self.c
+                    h = self.izpust(torch.relu(self.l1(self.sirjenje(h0))))
                     h = torch.relu(self.l2(self.sirjenje(h)))
-                    a = torch.softmax(self.q(h).squeeze(-1), dim=1)
-                    deli.append(self.izpust(torch.cat([(a[..., None] * h).sum(1), h.mean(1)], -1)))
+                    hh = torch.cat([h0, h], -1)          # vhodni in razširjeni signal (skok čez sloje)
+                    Bn = hh.shape[0]
+                    z = torch.sparse.mm(P_t, hh.permute(1, 0, 2).reshape(N, Bn * 2 * SKRITE))   # povprečje po podsistemih
+                    deli.append(self.izpust(z.reshape(n_pod, Bn, 2 * SKRITE).permute(1, 0, 2).reshape(Bn, -1)))
                 if g is not None:
                     deli.append(g)
                 return self.glava(torch.cat(deli, -1)).squeeze(-1)
