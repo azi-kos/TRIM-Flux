@@ -1,0 +1,167 @@
+{
+  "humangem": {
+    "verzija": "v2.1.1",
+    "url": "https://raw.githubusercontent.com/SysBioChalmers/Human-GEM/v2.1.1/model/",
+    "sha256": {
+      "Human-GEM.yml": "daee00ca38930ffbfd2739b6c3be5e58dde4c11dd36b192b0b30ff7ee2c5a904",
+      "genes.tsv": "3d56ce634b26f7d327702e0bee2b309533e9e4b75435b9d2b063af8238ccf0e4"
+    },
+    "metadata": {
+      "id": "HumanGEM",
+      "name": "Generic genome-scale metabolic model of Homo sapiens",
+      "version": "2.1.1",
+      "date": "2026-10-07",
+      "defaultLB": "-1000.0",
+      "defaultUB": "1000.0",
+      "taxonomy": "9606",
+      "note": "Genome-scale metabolic models are valuable tools to study metabolism and provide a scaffold for the integrative analysis of omics data. This is the latest version of Human-GEM, which is a genome-scale metabolic model of a generic human cell. The objective of Human-GEM is to serve as a community model for enabling integrative and mechanistic studies of human metabolism.",
+      "sourceUrl": "https://github.com/SysBioChalmers/Human-GEM"
+    }
+  },
+  "K_PCA": 30,
+  "N_NAKLJUCNIH": 10,
+  "MIN_CELIC_GEN": 10,
+  "MIN_DELEZ_PRAVILO": 0.01,
+  "MIN_PRAVIL_POT": 3,
+  "PRAG_T": 0.01,
+  "K_SOSEDOV": 20,
+  "UCELL_MAXRANK": 1500,
+  "C_LOGREG": 0.1,
+  "N_BOOT": 2000,
+  "SEME": 0,
+  "programi": {
+    "naivne_cm": [
+      "CCR7",
+      "SELL",
+      "LEF1",
+      "TCF7",
+      "IL7R"
+    ],
+    "citotoksicnost": [
+      "GZMA",
+      "GZMB",
+      "GZMH",
+      "GZMK",
+      "PRF1",
+      "NKG7",
+      "GNLY",
+      "CST7",
+      "CTSW"
+    ],
+    "terminalni_efektor": [
+      "CX3CR1",
+      "FGFBP2",
+      "FCGR3A",
+      "KLRG1",
+      "ADGRG1"
+    ],
+    "tkivna_rezidencnost": [
+      "ITGAE",
+      "ITGA1",
+      "CD69",
+      "CXCR6",
+      "ZNF683",
+      "CD101",
+      "RGS1"
+    ],
+    "aktivacija": [
+      "CD38",
+      "HLA-DRA",
+      "HLA-DRB1",
+      "IL2RA",
+      "TNFRSF9",
+      "ICOS"
+    ],
+    "izcrpanost": [
+      "PDCD1",
+      "HAVCR2",
+      "LAG3",
+      "TIGIT",
+      "CTLA4",
+      "TOX",
+      "ENTPD1",
+      "CXCL13"
+    ],
+    "proliferacija": [
+      "MKI67",
+      "TOP2A",
+      "TYMS",
+      "MCM2",
+      "PCNA",
+      "CDK1",
+      "CCNB1",
+      "STMN1"
+    ],
+    "treg": [
+      "FOXP3",
+      "IL2RA",
+      "CTLA4",
+      "IKZF2",
+      "TNFRSF18"
+    ],
+    "ifn_odziv": [
+      "ISG15",
+      "IFI6",
+      "IFIT1",
+      "IFIT3",
+      "MX1",
+      "OAS1",
+      "IFI44L",
+      "STAT1"
+    ],
+    "mait": [
+      "SLC4A10",
+      "KLRB1",
+      "ZBTB16",
+      "NCR3",
+      "RORC"
+    ],
+    "stres": [
+      "HSPA1A",
+      "HSPA1B",
+      "DNAJB1",
+      "HSPH1",
+      "FOS",
+      "JUN"
+    ]
+  },
+  "celltypist": {
+    "model": "Immune_All_Low.pkl",
+    "date": "2022-07-16 00:20:42.927778",
+    "details": "immune sub-populations combined from 20 tissues of 18 studies",
+    "url": "https://celltypist.cog.sanger.ac.uk/models/Pan_Immune_CellTypist/v2/Immune_All_Low.pkl",
+    "source": "https://doi.org/10.1126/science.abl5197",
+    "version": "v2",
+    "number_celltypes": "98"
+  },
+  "zagonov_scfea": 3,
+  "manjka": [],
+  "gem": {
+    "pravil_splosni": 1028,
+    "podsistemov_splosni": 109,
+    "pravil_T": 1005,
+    "podsistemov_T": 106
+  },
+  "geni": {
+    "vsi_geni": 14913,
+    "metabolni": 2044,
+    "nemetabolni": 12869,
+    "nakljucni_0": 2044,
+    "nakljucni_1": 2044,
+    "nakljucni_2": 2044,
+    "nakljucni_3": 2044,
+    "nakljucni_4": 2044,
+    "nakljucni_5": 2044,
+    "nakljucni_6": 2044,
+    "nakljucni_7": 2044,
+    "nakljucni_8": 2044,
+    "nakljucni_9": 2044
+  },
+  "verzije": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "sklearn": "1.6.1",
+    "pandas": "2.3.3"
+  }
+}
