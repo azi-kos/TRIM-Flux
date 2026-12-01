@@ -226,6 +226,9 @@ def main():
     a = ap.parse_args()
     podatki_drive = a.podatki or os.path.join(a.drive, 'data', 'processed')
     drive_runs = a.zagoni or os.path.join(podatki_drive, 'runs')
+    for pot in (podatki_drive, drive_runs):
+        if not os.path.isdir(pot):
+            raise SystemExit(f'Ni mape {pot}. Je Drive priklopljen (drive.mount) in je pot prava (--drive)?')
     mapa = os.path.join(a.porocilo_mapa or os.path.join(podatki_drive, 'gem_korak2'), time.strftime('%Y%m%d-%H%M%S'))
     os.makedirs(mapa)
     DNEVNIK = os.path.join(mapa, 'dnevnik.txt')
