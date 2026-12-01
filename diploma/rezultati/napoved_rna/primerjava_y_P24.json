@@ -1,0 +1,76 @@
+{
+ "rna_tcr_s0": {
+  "x_enak_logu": true,
+  "n_poz": 23,
+  "auc_log": 0.9163043478260869,
+  "auc_ponovitve": [
+   0.8085652173913044,
+   0.849782608695652,
+   0.8564782608695651,
+   0.8668695652173913
+  ],
+  "log_y>0": 52,
+  "ponovitve_y>0": [
+   53,
+   48,
+   47,
+   66
+  ],
+  "log_poz_y>0": 21,
+  "ponovitve_poz_y>0": [
+   16,
+   18,
+   18,
+   19
+  ],
+  "presek_y>0_z_logom": [
+   27,
+   26,
+   26,
+   29
+  ],
+  "prag_pol": 0.38472487638356573,
+  "K": 19,
+  "mediana_razdalje_do_najblizjega_BB": 10.80208770558238,
+  "delez_najblizjih_pod_pragom": 0.0495,
+  "logvar_povp": -0.0038409922271966934,
+  "std_povp": 0.9987728595733643
+ },
+ "rna_tcr_s1": {
+  "x_enak_logu": true,
+  "n_poz": 23,
+  "auc_log": 0.7732173913043477,
+  "auc_ponovitve": [
+   0.7517391304347827,
+   0.7497391304347827,
+   0.7549565217391305,
+   0.7512608695652174
+  ],
+  "log_y>0": 19,
+  "ponovitve_y>0": [
+   18,
+   20,
+   20,
+   19
+  ],
+  "log_poz_y>0": 13,
+  "ponovitve_poz_y>0": [
+   12,
+   12,
+   12,
+   12
+  ],
+  "presek_y>0_z_logom": [
+   16,
+   16,
+   16,
+   16
+  ],
+  "prag_pol": 0.38472487638356573,
+  "K": 19,
+  "mediana_razdalje_do_najblizjega_BB": 12.831743778660893,
+  "delez_najblizjih_pod_pragom": 0.03,
+  "logvar_povp": -0.004300081171095371,
+  "std_povp": 0.9986026287078857
+ }
+}

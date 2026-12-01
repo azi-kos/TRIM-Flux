@@ -1,0 +1,593 @@
+{
+ "bolniki": {
+  "23": {
+   "n_kvadrant": [
+    1159,
+    1290,
+    0,
+    1811
+   ],
+   "n_klonov": 2384,
+   "n_klonov_raven": 60,
+   "norma_delta": {
+    "kri_po": 0.9017327010899145,
+    "tumor_po": 5.879305671939145
+   },
+   "ucni_bolniki": {
+    "kri_po": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     14,
+     15,
+     17,
+     18,
+     19,
+     21,
+     24,
+     25,
+     26,
+     27
+    ],
+    "tumor_po": [
+     8,
+     9,
+     10,
+     11,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     24,
+     25,
+     26,
+     27
+    ]
+   }
+  },
+  "24": {
+   "n_kvadrant": [
+    523,
+    709,
+    1888,
+    2791
+   ],
+   "n_klonov": 3947,
+   "n_klonov_raven": 0,
+   "norma_delta": {
+    "kri_po": 2.5578876102173176,
+    "tumor_po": 6.067594270734692,
+    "tumor_zdravljenje": 3.5739334498099193,
+    "tumor_pred": 6.183927569138197
+   },
+   "ucni_bolniki": {
+    "kri_po": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     14,
+     15,
+     17,
+     18,
+     19,
+     21,
+     23,
+     25,
+     26,
+     27
+    ],
+    "tumor_po": [
+     8,
+     9,
+     10,
+     11,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     23,
+     25,
+     26,
+     27
+    ],
+    "tumor_zdravljenje": [
+     13,
+     19,
+     22,
+     27
+    ],
+    "tumor_pred": [
+     13,
+     19,
+     27
+    ]
+   }
+  }
+ },
+ "sodbe": {
+  "rna_flux_tcr|kri_po|kontrafaktno": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "23": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      -0.1720604444422813,
+      -0.1120364109764056,
+      0.27939707897861266
+     ],
+     "povprecje": -0.0015665921466914146,
+     "interval": [
+      -0.0702228790596078,
+      0.10092532998833718
+     ]
+    },
+    "24": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      0.0194892276872608,
+      -0.003340036487012865,
+      -0.06781803106436235
+     ],
+     "povprecje": -0.01722294662137147,
+     "interval": [
+      -0.046910665056563425,
+      0.012552055040322549
+     ]
+    }
+   },
+   "samo_en_bolnik": false
+  },
+  "rna_flux_tcr|kri_po|prior": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "23": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      -0.08559860245068873,
+      -0.034025417766315735,
+      0.4389074977437575
+     ],
+     "povprecje": 0.10642782584225101,
+     "interval": [
+      0.01975792588941956,
+      0.16579833759608031
+     ]
+    },
+    "24": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      0.00426565100258447,
+      -0.0008647663437291175,
+      -0.09260446904184538
+     ],
+     "povprecje": -0.029734528127663345,
+     "interval": [
+      -0.06544548810236245,
+      0.007068196473638297
+     ]
+    }
+   },
+   "samo_en_bolnik": false
+  },
+  "rna_flux_tcr|kri_po|prior_npz": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "23": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      -0.2149096070593317,
+      -0.20078161244714865,
+      0.31368328995234784
+     ],
+     "povprecje": -0.034002643184710836,
+     "interval": [
+      -0.06575557302780359,
+      0.012295637807480038
+     ]
+    },
+    "24": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      0.0015761824248550216,
+      -0.04102821065845086
+     ],
+     "povprecje": -0.01972601411679792,
+     "interval": [
+      -0.03332329399692771,
+      4.4540391614090816e-05
+     ]
+    }
+   },
+   "samo_en_bolnik": false
+  },
+  "rna_flux_tcr|tumor_po|kontrafaktno": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "23": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      -0.028379768036002617,
+      0.02819048276609315,
+      0.1479205761674508
+     ],
+     "povprecje": 0.04924376363251378,
+     "interval": [
+      0.03670939812043884,
+      0.06687272403915837
+     ]
+    },
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.05520627222923025,
+      0.11384227289440041,
+      0.06972590977116505
+     ],
+     "povprecje": 0.0795914849649319,
+     "interval": [
+      0.06618304740409975,
+      0.09065015401969598
+     ]
+    }
+   },
+   "samo_en_bolnik": false
+  },
+  "rna_flux_tcr|tumor_po|prior": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "23": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      -0.07537602164844104,
+      0.059032167932843604,
+      0.12605100620646392
+     ],
+     "povprecje": 0.03656905083028883,
+     "interval": [
+      0.025018108897981308,
+      0.049110850836967625
+     ]
+    },
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.06749496610458317,
+      0.08442489464085623,
+      0.0032872422666293533
+     ],
+     "povprecje": 0.051735701004022916,
+     "interval": [
+      0.04627777308740479,
+      0.05651355823768058
+     ]
+    }
+   },
+   "samo_en_bolnik": false
+  },
+  "rna_flux_tcr|tumor_po|prior_npz": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "23": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      -0.07896769821862182,
+      0.053849381558316534,
+      0.18139239076729485
+     ],
+     "povprecje": 0.05209135803566319,
+     "interval": [
+      0.04194034526357567,
+      0.06149772836752223
+     ]
+    },
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.11041984831539953,
+      0.09010620831371058
+     ],
+     "povprecje": 0.10026302831455505,
+     "interval": [
+      0.08893113162457245,
+      0.10936391683293448
+     ]
+    }
+   },
+   "samo_en_bolnik": false
+  },
+  "rna_flux_tcr|tumor_pred|kontrafaktno": {
+   "sodba": "skodi",
+   "bolniki": {
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.03922962944266828,
+      0.06382262686816997,
+      0.007248725093303654
+     ],
+     "povprecje": 0.03676699380138063,
+     "interval": [
+      0.022644917239464983,
+      0.05007911261669027
+     ]
+    }
+   },
+   "samo_en_bolnik": true
+  },
+  "rna_flux_tcr|tumor_pred|prior": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "24": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      0.03822712556780006,
+      0.0296028320883992,
+      -0.04653255040061455
+     ],
+     "povprecje": 0.00709913575186157,
+     "interval": [
+      0.0005778781730789195,
+      0.014387348594608386
+     ]
+    }
+   },
+   "samo_en_bolnik": true
+  },
+  "rna_flux_tcr|tumor_pred|prior_npz": {
+   "sodba": "skodi",
+   "bolniki": {
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.0460087693302077,
+      0.0492070358509199
+     ],
+     "povprecje": 0.0476079025905638,
+     "interval": [
+      0.03452134098764993,
+      0.06123473176243263
+     ]
+    }
+   },
+   "samo_en_bolnik": true
+  },
+  "rna_flux_tcr|tumor_zdravljenje|kontrafaktno": {
+   "sodba": "skodi",
+   "bolniki": {
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.1374153155640051,
+      0.08331207711916,
+      0.013801621456259516
+     ],
+     "povprecje": 0.07817633804647488,
+     "interval": [
+      0.06868925117278073,
+      0.0883399743717965
+     ]
+    }
+   },
+   "samo_en_bolnik": true
+  },
+  "rna_flux_tcr|tumor_zdravljenje|prior": {
+   "sodba": "skodi",
+   "bolniki": {
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.12642239588401238,
+      0.08843099120797882,
+      0.039298209616870805
+     ],
+     "povprecje": 0.084717198902954,
+     "interval": [
+      0.07736098636959748,
+      0.0927992539050745
+     ]
+    }
+   },
+   "samo_en_bolnik": true
+  },
+  "rna_flux_tcr|tumor_zdravljenje|prior_npz": {
+   "sodba": "skodi",
+   "bolniki": {
+    "24": {
+     "sodba": "slabse",
+     "razlike_semen": [
+      0.09692239436086181,
+      0.10437940977195848
+     ],
+     "povprecje": 0.10065090206641014,
+     "interval": [
+      0.08981860161727331,
+      0.11156124914816891
+     ]
+    }
+   },
+   "samo_en_bolnik": true
+  }
+ },
+ "glavna_sodba": {
+  "rna_flux_tcr": {
+   "sodba": "razlika_ni_dokazana",
+   "bolniki": {
+    "23": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      -0.1720604444422813,
+      -0.1120364109764056,
+      0.27939707897861266
+     ],
+     "povprecje": -0.0015665921466914146,
+     "interval": [
+      -0.0702228790596078,
+      0.10092532998833718
+     ]
+    },
+    "24": {
+     "sodba": "ni_razlike",
+     "razlike_semen": [
+      0.0194892276872608,
+      -0.003340036487012865,
+      -0.06781803106436235
+     ],
+     "povprecje": -0.01722294662137147,
+     "interval": [
+      -0.046910665056563425,
+      0.012552055040322549
+     ]
+    }
+   },
+   "samo_en_bolnik": false
+  }
+ },
+ "ponovitev_learn_emb": [
+  {
+   "bolnik": 23,
+   "razlicica": "rna_tcr",
+   "seme": 0,
+   "ujema": true
+  },
+  {
+   "bolnik": 23,
+   "razlicica": "rna_tcr",
+   "seme": 1,
+   "ujema": true
+  },
+  {
+   "bolnik": 23,
+   "razlicica": "rna_tcr",
+   "seme": 2,
+   "ujema": true
+  },
+  {
+   "bolnik": 23,
+   "razlicica": "rna_flux_tcr",
+   "seme": 0,
+   "ujema": true
+  },
+  {
+   "bolnik": 23,
+   "razlicica": "rna_flux_tcr",
+   "seme": 1,
+   "ujema": true
+  },
+  {
+   "bolnik": 23,
+   "razlicica": "rna_flux_tcr",
+   "seme": 2,
+   "ujema": true
+  },
+  {
+   "bolnik": 24,
+   "razlicica": "rna_tcr",
+   "seme": 0,
+   "ujema": true
+  },
+  {
+   "bolnik": 24,
+   "razlicica": "rna_tcr",
+   "seme": 1,
+   "ujema": true
+  },
+  {
+   "bolnik": 24,
+   "razlicica": "rna_flux_tcr",
+   "seme": 0,
+   "ujema": true
+  },
+  {
+   "bolnik": 24,
+   "razlicica": "rna_flux_tcr",
+   "seme": 1,
+   "ujema": true
+  },
+  {
+   "bolnik": 24,
+   "razlicica": "rna_flux_tcr",
+   "seme": 2,
+   "ujema": true
+  }
+ ],
+ "E_povprecje_semen": {
+  "23|brez_spremembe|izhodisce|kri_po": 1.0,
+  "23|brez_spremembe|izhodisce|tumor_po": 1.0,
+  "23|povprecni_premik|izhodisce|kri_po": 1.0957118494958211,
+  "23|povprecni_premik|izhodisce|tumor_po": 0.634256179730084,
+  "23|rna_flux_tcr|kontrafaktno|kri_po": 1.2021251916640299,
+  "23|rna_flux_tcr|kontrafaktno|tumor_po": 0.6170002799114367,
+  "23|rna_flux_tcr|prior|kri_po": 1.3360678595149569,
+  "23|rna_flux_tcr|prior|tumor_po": 0.621731352836467,
+  "23|rna_flux_tcr|prior_npz|kri_po": 1.265260726304979,
+  "23|rna_flux_tcr|prior_npz|tumor_po": 0.632957635695829,
+  "23|rna_tcr|kontrafaktno|kri_po": 1.2036917838107213,
+  "23|rna_tcr|kontrafaktno|tumor_po": 0.567756516278923,
+  "23|rna_tcr|prior|kri_po": 1.229640033672706,
+  "23|rna_tcr|prior|tumor_po": 0.5851623020061781,
+  "23|rna_tcr|prior_npz|kri_po": 1.29926336948969,
+  "23|rna_tcr|prior_npz|tumor_po": 0.5808662776601659,
+  "24|brez_spremembe|izhodisce|kri_po": 1.0,
+  "24|brez_spremembe|izhodisce|tumor_po": 1.0,
+  "24|brez_spremembe|izhodisce|tumor_pred": 1.0,
+  "24|brez_spremembe|izhodisce|tumor_zdravljenje": 1.0,
+  "24|povprecni_premik|izhodisce|kri_po": 1.077942190816585,
+  "24|povprecni_premik|izhodisce|tumor_po": 0.7394210291634356,
+  "24|povprecni_premik|izhodisce|tumor_pred": 1.0114879282764946,
+  "24|povprecni_premik|izhodisce|tumor_zdravljenje": 0.9695510876386358,
+  "24|rna_flux_tcr|kontrafaktno|kri_po": 0.5685622127638186,
+  "24|rna_flux_tcr|kontrafaktno|tumor_po": 0.5136812393460229,
+  "24|rna_flux_tcr|kontrafaktno|tumor_pred": 0.6428126570037667,
+  "24|rna_flux_tcr|kontrafaktno|tumor_zdravljenje": 1.0270413296981362,
+  "24|rna_flux_tcr|prior|kri_po": 0.5538078225160992,
+  "24|rna_flux_tcr|prior|tumor_po": 0.5152772750231027,
+  "24|rna_flux_tcr|prior|tumor_pred": 0.6142311255292913,
+  "24|rna_flux_tcr|prior|tumor_zdravljenje": 1.0371841949579654,
+  "24|rna_flux_tcr|prior_npz|kri_po": 0.5417011818705549,
+  "24|rna_flux_tcr|prior_npz|tumor_po": 0.5240624874546896,
+  "24|rna_flux_tcr|prior_npz|tumor_pred": 0.6235651870093987,
+  "24|rna_flux_tcr|prior_npz|tumor_zdravljenje": 1.0415374259645904,
+  "24|rna_tcr|kontrafaktno|kri_po": 0.58578515938519,
+  "24|rna_tcr|kontrafaktno|tumor_po": 0.4340897543810911,
+  "24|rna_tcr|kontrafaktno|tumor_pred": 0.606045663202386,
+  "24|rna_tcr|kontrafaktno|tumor_zdravljenje": 0.9488649916516615,
+  "24|rna_tcr|prior|kri_po": 0.5835423506437625,
+  "24|rna_tcr|prior|tumor_po": 0.4635415740190798,
+  "24|rna_tcr|prior|tumor_pred": 0.6071319897774297,
+  "24|rna_tcr|prior|tumor_zdravljenje": 0.9524669960550115,
+  "24|rna_tcr|prior_npz|kri_po": 0.5631997464861125,
+  "24|rna_tcr|prior_npz|tumor_po": 0.44772766196054703,
+  "24|rna_tcr|prior_npz|tumor_pred": 0.5985117731370292,
+  "24|rna_tcr|prior_npz|tumor_zdravljenje": 0.9334735590170053
+ }
+}

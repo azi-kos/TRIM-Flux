@@ -1,0 +1,134 @@
+{
+ "N_TOCK": 10000,
+ "N_PRIOR": 10000,
+ "N_BOOT": 2000,
+ "SEME": 0,
+ "MIN_CELIC": 50,
+ "MIN_BA_KLON": 2,
+ "MIN_KLONOV": 20,
+ "K_SOSEDOV": 15,
+ "N_GRUC": 20,
+ "N_UCNIH": 20000,
+ "N_ENERGIJA": 2000,
+ "KOS": 4096,
+ "N_LEARN_EMB": 5120,
+ "DELTA_CONTRASTIVE": 10.0,
+ "TCR_KORAK": 50100,
+ "ID_NULL_TCR": -1,
+ "REFERENCA": "rna_tcr",
+ "RAZLICICE": [
+  "rna_tcr",
+  "rna_flux_tcr"
+ ],
+ "STOLPCI": {
+  "tkivo": "Tissue",
+  "faza": "Treatment Stage",
+  "tip": "SubCellType",
+  "bolnik": "Patient",
+  "klon": "CDR3(Beta1)"
+ },
+ "KVADRANTI": [
+  "BB",
+  "BA",
+  "TB",
+  "TA"
+ ],
+ "KONTRASTI": {
+  "kri_po": [
+   0,
+   1
+  ],
+  "tumor_po": [
+   0,
+   3
+  ],
+  "tumor_zdravljenje": [
+   2,
+   3
+  ],
+  "tumor_pred": [
+   0,
+   2
+  ]
+ },
+ "NACINI": [
+  "kontrafaktno",
+  "prior",
+  "prior_npz"
+ ],
+ "GLAVNI": [
+  "kri_po",
+  "kontrafaktno"
+ ],
+ "IZHODISCA": [
+  "brez_spremembe",
+  "povprecni_premik"
+ ],
+ "MARKERJI": [
+  "HLA-DRA",
+  "CD38",
+  "MKI67",
+  "GZMB",
+  "GZMK",
+  "PDCD1",
+  "TOX",
+  "CCR7",
+  "IL7R",
+  "CX3CR1"
+ ],
+ "_DNEVNIK": [
+  "09:52:21 Izhod: /content/izhod/20261201-095221",
+  "09:52:21 Podatki: 69930 celic, RNA 100, TCR 100, bolnikov 28",
+  "09:52:21 Zagonov z model.pth: 12",
+  "09:52:21 Ponovitev paketa learn_emb: 11/11 ujemanj",
+  "09:52:21 --- bolnik 23 ---",
+  "09:52:23 kvadranti (BB, BA, TB, TA): [1159, 1290, 0, 1811] | klonov: 2384 | kontrasti: ['kri_po', 'tumor_po'] | klonov za raven klonov: 60",
+  "09:52:37 P23 rna_tcr seme 0: 13.4 s, veje rna+tcr, vložitve model.pth (razlika 5.96e-08), z_rna 1.14e-06, R² BB 0.468, AUC 0.911 (log 0.906)",
+  "09:52:52 P23 rna_tcr seme 1: 13.3 s, veje rna+tcr, vložitve model.pth (razlika 7.45e-08), z_rna 6.96e-07, R² BB 0.466, AUC 0.781 (log 0.782)",
+  "09:53:07 P23 rna_tcr seme 2: 13.8 s, veje rna+tcr, vložitve model.pth (razlika 5.96e-08), z_rna 1.05e-06, R² BB 0.458, AUC 0.939 (log 0.923)",
+  "09:53:23 P23 rna_flux_tcr seme 0: 14.1 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.34e-07), z_rna 8.20e-07, R² BB 0.495, AUC 0.755 (log 0.742)",
+  "09:53:39 P23 rna_flux_tcr seme 1: 14.0 s, veje rna+flux+tcr, vložitve model.pth (razlika 8.75e-08), z_rna 1.10e-06, R² BB 0.502, AUC 0.913 (log 0.908)",
+  "09:53:54 P23 rna_flux_tcr seme 2: 13.1 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.21e-07), z_rna 1.06e-06, R² BB 0.500, AUC 0.915 (log 0.909)",
+  "09:53:55 --- bolnik 24 ---",
+  "09:53:57 kvadranti (BB, BA, TB, TA): [523, 709, 1888, 2791] | klonov: 3947 | kontrasti: ['kri_po', 'tumor_po', 'tumor_zdravljenje', 'tumor_pred'] | klonov za raven klonov: 0",
+  "09:54:13 P24 rna_tcr seme 0: 15.7 s, veje rna+tcr, vložitve model.pth (razlika 8.20e-08), z_rna 8.93e-07, R² BB 0.471, AUC 0.834 (log 0.916)",
+  "09:54:30 P24 rna_tcr seme 1: 14.9 s, veje rna+tcr, vložitve model.pth (razlika 6.89e-08), z_rna 7.35e-07, R² BB 0.461, AUC 0.749 (log 0.773)",
+  "09:54:47 P24 rna_flux_tcr seme 0: 15.6 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.12e-07), z_rna 1.14e-06, R² BB 0.499, AUC 0.841 (log 0.848)",
+  "09:55:04 P24 rna_flux_tcr seme 1: 15.2 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.15e-07), z_rna 9.11e-07, R² BB 0.523, AUC 0.790 (log 0.806)",
+  "09:55:21 P24 rna_flux_tcr seme 2: 16.4 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.01e-07), z_rna 8.72e-07, R² BB 0.512, AUC 0.836 (log 0.785)",
+  "09:55:48 P24 rna_tcr seme 2: 24.5 s, veje rna+tcr, vložitve ponovljen learn_emb (razlika 1.29e-03), z_rna nan, R² BB 0.452, AUC 0.838 (log nan)"
+ ],
+ "argumenti": {
+  "podatki": "/content/podatki",
+  "zagoni": "/content/zagoni",
+  "logi": "/content/logi",
+  "izhod": "/content/izhod",
+  "bolniki": [
+   23,
+   24
+  ],
+  "semena": [
+   0,
+   1,
+   2
+  ],
+  "razlicice": [
+   "rna_tcr",
+   "rna_flux_tcr"
+  ],
+  "n_boot": 2000,
+  "n_tock": 10000,
+  "n_prior": 10000,
+  "brez_ekspanzije": false
+ },
+ "python": "3.13.18",
+ "platforma": "Linux-6.6.159+-x86_64-with-glibc2.39",
+ "verzije": {
+  "numpy": "2.4.6",
+  "pandas": "2.3.3",
+  "scipy": "1.16.3",
+  "sklearn": "1.6.1",
+  "torch": "2.14.1+cpu"
+ },
+ "niti": 8
+}
