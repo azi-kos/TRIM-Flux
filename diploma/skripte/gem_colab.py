@@ -218,6 +218,9 @@ def main():
     ap.add_argument('--humangem', default='', help='lokalna mapa s Human-GEM.yml in genes.tsv (v2.1.1)')
     ap.add_argument('--bolniki', type=int, nargs='+', default=[23, 24])
     ap.add_argument('--semena', type=int, nargs='+', default=[0, 1, 2])
+    ap.add_argument('--pari', nargs='+', default=None, metavar='P:S',
+                    help='samo ti zagoni (npr. 23:0 24:2), namesto vseh kombinacij --bolniki × --semena')
+    ap.add_argument('--brez-ocene', action='store_true', help='samo učenje, brez napoved_rna.py')
     ap.add_argument('--vzporedno', type=int, default=3)
     ap.add_argument('--dodatno', default='', help='dodatni argumenti za trim_gem.py (samo za preizkus)')
     ap.add_argument('--ocena-dodatno', default='', help='dodatni argumenti za napoved_rna.py (samo za preizkus)')
@@ -275,7 +278,8 @@ def main():
         log(f'Vhod GEM {X.shape} izračunan v {time.time() - t:.0f} s, s preizkusom 2026-11-29 {ujemanje}')
 
     # 2. učenje
-    opravila = [(p, s) for p in a.bolniki for s in a.semena]
+    opravila = ([tuple(map(int, x.split(':'))) for x in a.pari] if a.pari
+                else [(p, s) for p in a.bolniki for s in a.semena])
     narejeni = [(p, s) for p, s in opravila if koncan(os.path.join(drive_runs, f'P{p}', f'seed{s}', VEJA))]
     if narejeni:
         log('Na Drive že končani (preskočim):', ', '.join(f'P{p} s{s}' for p, s in narejeni))
@@ -293,6 +297,10 @@ def main():
                         shutil.copyfile(os.path.join(a.lokalno, 'logi', f), os.path.join(mapa, f))
             raise SystemExit(1)
         log(f'Učenje končano v {(time.time() - t0) / 60:.0f} min')
+
+    if a.brez_ocene:
+        log(f'VSE KONČANO (brez ocene) v {(time.time() - t0) / 60:.0f} min')
+        return
 
     # 3. ocena napovedi RNA (in ponovljen AUC ekspanzije)
     u = [sys.executable, os.path.join(SKRIPTE, 'napoved_rna.py'), '--podatki', podatki, '--zagoni', drive_runs,
