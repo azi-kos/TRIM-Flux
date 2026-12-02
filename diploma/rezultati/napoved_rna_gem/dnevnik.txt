@@ -1,0 +1,28 @@
+18:54:30 Izhod: /content/porocilo/20261202-185424/ocena/20261202-185430
+18:54:30 Podatki: 69930 celic, RNA 100, TCR 100, bolnikov 28
+18:54:30 Zagonov z model.pth: 18
+18:54:31 Ponovitev paketa learn_emb: 17/17 ujemanj
+18:54:31 --- bolnik 23 ---
+18:54:34 kvadranti (BB, BA, TB, TA): [1159, 1290, 0, 1811] | klonov: 2384 | kontrasti: ['kri_po', 'tumor_po'] | klonov za raven klonov: 60
+18:55:01 P23 rna_tcr seme 0: 26.8 s, veje rna+tcr, vložitve model.pth (razlika 6.71e-08), z_rna 8.90e-07, R² BB 0.468, AUC 0.911 (log 0.906)
+18:55:32 P23 rna_tcr seme 1: 25.1 s, veje rna+tcr, vložitve model.pth (razlika 7.45e-08), z_rna 6.96e-07, R² BB 0.466, AUC 0.781 (log 0.782)
+18:56:02 P23 rna_tcr seme 2: 25.6 s, veje rna+tcr, vložitve model.pth (razlika 6.33e-08), z_rna 1.21e-06, R² BB 0.458, AUC 0.939 (log 0.923)
+18:56:33 P23 rna_flux_tcr seme 0: 25.9 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.23e-07), z_rna 7.38e-07, R² BB 0.495, AUC 0.755 (log 0.742)
+18:57:04 P23 rna_flux_tcr seme 1: 25.8 s, veje rna+flux+tcr, vložitve model.pth (razlika 9.13e-08), z_rna 9.45e-07, R² BB 0.502, AUC 0.913 (log 0.908)
+18:57:36 P23 rna_flux_tcr seme 2: 26.6 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.15e-07), z_rna 8.19e-07, R² BB 0.500, AUC 0.915 (log 0.909)
+18:58:07 P23 rna_gem_tcr seme 0: 26.7 s, veje rna+gem+tcr, vložitve model.pth (razlika 1.19e-07), z_rna 9.79e-07, R² BB 0.549, AUC 0.926 (log nan)
+18:58:41 P23 rna_gem_tcr seme 1: 27.4 s, veje rna+gem+tcr, vložitve model.pth (razlika 1.27e-07), z_rna 9.05e-07, R² BB 0.556, AUC 0.909 (log nan)
+18:59:12 P23 rna_gem_tcr seme 2: 27.0 s, veje rna+gem+tcr, vložitve model.pth (razlika 1.19e-07), z_rna 9.30e-07, R² BB 0.551, AUC 0.859 (log nan)
+18:59:18 --- bolnik 24 ---
+18:59:21 kvadranti (BB, BA, TB, TA): [523, 709, 1888, 2791] | klonov: 3947 | kontrasti: ['kri_po', 'tumor_po', 'tumor_zdravljenje', 'tumor_pred'] | klonov za raven klonov: 0
+18:59:50 P24 rna_tcr seme 0: 28.4 s, veje rna+tcr, vložitve model.pth (razlika 7.45e-08), z_rna 7.52e-07, R² BB 0.471, AUC 0.834 (log 0.916)
+19:00:23 P24 rna_tcr seme 1: 28.4 s, veje rna+tcr, vložitve model.pth (razlika 6.33e-08), z_rna 7.35e-07, R² BB 0.461, AUC 0.749 (log 0.773)
+19:00:57 P24 rna_flux_tcr seme 0: 28.7 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.12e-07), z_rna 9.10e-07, R² BB 0.499, AUC 0.841 (log 0.848)
+19:01:30 P24 rna_flux_tcr seme 1: 28.9 s, veje rna+flux+tcr, vložitve model.pth (razlika 1.12e-07), z_rna 8.68e-07, R² BB 0.523, AUC 0.790 (log 0.806)
+19:02:04 P24 rna_flux_tcr seme 2: 28.9 s, veje rna+flux+tcr, vložitve model.pth (razlika 9.69e-08), z_rna 9.96e-07, R² BB 0.512, AUC 0.836 (log 0.785)
+19:02:37 P24 rna_gem_tcr seme 0: 29.0 s, veje rna+gem+tcr, vložitve model.pth (razlika 9.69e-08), z_rna 8.63e-07, R² BB 0.549, AUC 0.752 (log nan)
+19:03:11 P24 rna_gem_tcr seme 1: 29.5 s, veje rna+gem+tcr, vložitve model.pth (razlika 1.64e-07), z_rna 8.41e-07, R² BB 0.555, AUC 0.757 (log nan)
+19:03:47 P24 rna_gem_tcr seme 2: 29.5 s, veje rna+gem+tcr, vložitve model.pth (razlika 7.82e-08), z_rna 1.24e-06, R² BB 0.566, AUC 0.779 (log nan)
+19:04:33 P24 rna_tcr seme 2: 41.7 s, veje rna+tcr, vložitve ponovljen learn_emb (razlika 1.29e-03), z_rna nan, R² BB 0.452, AUC 0.838 (log nan)
+19:04:39 GLAVNA SODBA rna_flux_tcr proti rna_tcr (kri_po, kontrafaktno): razlika_ni_dokazana
+19:04:39 GLAVNA SODBA rna_gem_tcr proti rna_tcr (kri_po, kontrafaktno): razlika_ni_dokazana
