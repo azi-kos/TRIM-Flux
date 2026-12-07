@@ -38,6 +38,7 @@ import time
 import numpy as np
 import pandas as pd
 import torch
+from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score
 
 SKRIPTE = os.path.dirname(os.path.abspath(__file__))
@@ -160,6 +161,12 @@ def oceni(G, Z, prag, oznake_ho, stevila, p, ponovitve, naprava, n_tock=N_TOCK):
                 n_psevdo=np.array(n_psevdo))
 
 
+def povprecje_rangov(Y):
+    """Ocena zagona čez ponovitve: povprečje rangov y (AUC je odvisen le od vrstnega reda; povprečje surovih y
+    bi določale redke zelo velike vrednosti razmerja BA/BB)."""
+    return np.mean([rankdata(v) for v in np.atleast_2d(Y)], 0)
+
+
 def zapis_log(pot, razl, p, s, R, prag, cas, extra):
     x, y = R['x'].astype(int), R['y'][0].astype(float)
     rec = {'variant': razl, 'heldout_patient': int(p), 'seed': int(s), 'timestamp': cas,
@@ -248,7 +255,7 @@ def main():
                 np.savez_compressed(f_npz, y=R['y'], kl=R['kl'], x=R['x'], klon=R['klon'], pred=R['pred'],
                                     po=R['po'], auc=R['auc'], prag=prag, K=R['K'], n_psevdo=R['n_psevdo'])
                 extra = {'ponovitve': a.ponovitve, 'auc_ponovitve': [round(float(v), 4) for v in R['auc']],
-                         'auc_povprecje_y': round(float(roc_auc_score(R['x'], R['y'].mean(0))), 4),
+                         'auc_povprecje_rangov': round(float(roc_auc_score(R['x'], povprecje_rangov(R['y']))), 4),
                          'skripta': 'diploma/skripte/ekspanzija_mc.py', 'vir_z': info['vir_z']}
                 zapis_log(os.path.join(a.izhod, 'logi', f'{razl}_P{p}_seed{s}_{cas}.json'), razl, p, s, R, prag,
                           cas, extra)
@@ -257,7 +264,7 @@ def main():
                 info.update(n_bb=R['n_bb'], n_poz=int(R['x'].sum()), K=R['K'], prag=prag,
                             auc_povp=float(np.nanmean(R['auc'])), auc_sd=float(np.nanstd(R['auc'], ddof=1)),
                             auc_min=float(np.nanmin(R['auc'])), auc_max=float(np.nanmax(R['auc'])),
-                            auc_povprecje_y=extra['auc_povprecje_y'], delez_y_poz=float((R['y'] > 0).mean()),
+                            auc_povprecje_rangov=extra['auc_povprecje_rangov'], delez_y_poz=float((R['y'] > 0).mean()),
                             delez_y_poz_pred1=float((R['y'][:, R['pred'] == 1] > 0).mean()),
                             delez_y_poz_pred2=float((R['y'][:, R['pred'] >= 2] > 0).mean()),
                             psevdoklonov_BB=float(R['n_psevdo'][:, 0].mean()),
@@ -267,7 +274,7 @@ def main():
                 vrstice.append(info)
                 pd.DataFrame(vrstice).to_csv(f_povzetek, index=False)
                 log(f'{razl:>12} P{p} s{s}: AUC {info["auc_povp"]:.3f} ± {info["auc_sd"]:.3f} '
-                    f'({info["auc_min"]:.3f}–{info["auc_max"]:.3f}), povprečni y {info["auc_povprecje_y"]:.3f}, '
+                    f'({info["auc_min"]:.3f}–{info["auc_max"]:.3f}), povprečje rangov {info["auc_povprecje_rangov"]:.3f}, '
                     f'log {info["auc_log"]:.3f}, y>0 {info["delez_y_poz"]:.2f} (pred=1 {info["delez_y_poz_pred1"]:.2f}, '
                     f'pred≥2 {info["delez_y_poz_pred2"]:.2f}), K {R["K"]}, prag {prag:.3f}, {info["cas_s"]} s')
                 with open(f_dnevnik, 'a') as f:

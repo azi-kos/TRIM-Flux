@@ -4,11 +4,12 @@
 Bere ocene iz ekspanzija_mc.py (ocene/*.npz: y za vsako ponovitev, oznaka x, klon, velikost klona v krvi pred
 zdravljenjem) in izvirne zapise zagonov (results/logs/logs, ena ocena na zagon iz zvezka 04). Za bolnika 23 in 24:
 
-  1. zagoni: AUC na celicah (povprečje in sd čez ponovitve), AUC povprečne ocene, AUC znotraj klonov z eno celico
-     pred zdravljenjem (pred = 1), na ravni klonov, delež celic z y > 0 in AUC iz izvirnega zapisa;
-  2. celice, kloni z eno celico in raven klonov: AUC velikosti klona (krv_pred), ansamblov (povprečje rangov
-     povprečnih ocen čez semena) in posameznih zagonov z intervali (celice: bootstrap po klonih; raven klonov:
-     DeLong, kloni so neodvisni);
+  1. zagoni: AUC na celicah (povprečje in sd čez ponovitve ocene), AUC povprečja rangov čez ponovitve, AUC znotraj
+     klonov z eno celico pred zdravljenjem (pred = 1), na ravni klonov, delež celic z y > 0 in AUC iz izvirnega
+     zapisa;
+  2. celice, kloni z eno celico in raven klonov: AUC velikosti klona (krv_pred), ansamblov (povprečje rangov čez
+     semena, vsak zagon s povprečjem rangov čez ponovitve) in posameznih zagonov z intervali (celice: bootstrap po
+     klonih; raven klonov: DeLong, kloni so neodvisni);
   3. parne primerjave ansamblov z velikostjo klona in z različico tcr (bootstrap po klonih, na ravni klonov DeLong);
   4. leks[...]: celice razvrstimo po velikosti klona, vezi razbije ocena TRIM (ali ocena pove kaj o klonih enake
      velikosti);
@@ -177,7 +178,7 @@ def analiza(p, zag, logi):
         Ys = []
         for s in semena:
             Y = zag[(r, p, s)]['y'].astype(float)
-            ym = Y.mean(0)
+            ym = np.mean([rankdata(v) for v in Y], 0)       # povprečje rangov čez ponovitve ocene
             Ys.append(ym)
             ocene[f'{r}:s{s}'] = ym
             a_cel = auc_stolpci(x, Y.T)
@@ -189,9 +190,10 @@ def analiza(p, zag, logi):
                           'K': int(zag[(r, p, s)]['K']), 'prag': float(zag[(r, p, s)]['prag']),
                           'auc_celice_povp': np.nanmean(a_cel), 'auc_celice_sd': np.nanstd(a_cel, ddof=1),
                           'auc_celice_min': np.nanmin(a_cel), 'auc_celice_max': np.nanmax(a_cel),
-                          'auc_povprecni_y': auc_stolpci(x, ym)[0],
-                          'auc_pred1_povp': np.nanmean(a_ena), 'auc_pred1_povprecni_y': auc_stolpci(x[ena], ym[ena])[0],
-                          'auc_pred2plus_povp': np.nanmean(a_vec), 'auc_kloni_povprecni_y': auc_stolpci(xk, yk)[0],
+                          'auc_povprecje_rangov': auc_stolpci(x, ym)[0],
+                          'auc_pred1_povp': np.nanmean(a_ena), 'auc_pred1_sd': np.nanstd(a_ena, ddof=1),
+                          'auc_pred1_povprecje_rangov': auc_stolpci(x[ena], ym[ena])[0],
+                          'auc_pred2plus_povp': np.nanmean(a_vec), 'auc_kloni_povprecje_rangov': auc_stolpci(xk, yk)[0],
                           'delez_y_poz': float((Y > 0).mean()), 'delez_y_poz_pred1': float((Y[:, ena] > 0).mean()),
                           'delez_y_poz_pred2plus': float((Y[:, ~ena] > 0).mean()),
                           'spearman_y_pred': spearmanr(ym, pred)[0],
