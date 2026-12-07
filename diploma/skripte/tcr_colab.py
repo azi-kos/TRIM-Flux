@@ -8,6 +8,8 @@
                                                 # ob napaki enkrat znova z --nadaljuj
   python tcr_colab.py ocena [PONOVITVE [RAZL…]] # ekspanzija_mc.py (privzeto rna_tcr, rna_flux_tcr, flux_tcr, tcr);
                                                 # zagone, ki se še učijo (vmesno.pt), preskoči
+  python tcr_colab.py vrsta VZPOREDNO [P:S ...] # kot uci, a vrsto bere iz /content/tcr/vrsta.txt (lahko jo
+                                                # med delom spremenimo, npr. ko zagone prestavimo drugam)
   python tcr_colab.py vse VZPOREDNO             # uci 23:0 … 24:2 in nato ocena
 Kratko stanje sproti piše v /content/tcr/stanje.txt, podrobnosti so v dnevnikih zagonov in /content/tcr/logi/.
 """
@@ -137,6 +139,64 @@ def uci(vzporedno, opravila):
     stanje(f'UČENJE KONČANO v {(time.time() - t0) / 60:.1f} min')
 
 
+def vrsta(vzporedno, zacetna=None):
+    """Kot uci, a opravila bere iz /content/tcr/vrsta.txt (vrstica »P:S«) vsakič, ko je prosto mesto.
+
+    Datoteko lahko med delom spremenimo (prek proxyja), npr. odstranimo zagone, ki smo jih prestavili na drug
+    runtime. Gonilnik konča, ko v vrsti ni več nezačetih zagonov in nobeden ne teče.
+    """
+    os.makedirs(LOGI, exist_ok=True)
+    f_vrsta = f'{TCR}/vrsta.txt'
+    if zacetna:
+        with open(f_vrsta, 'w') as f:
+            f.write('\n'.join(zacetna) + '\n')
+    tecejo, poskusi, uspesni, t0 = [], {}, set(), time.time()
+
+    def naslednji():
+        try:
+            vrstice = [v.strip() for v in open(f_vrsta) if v.strip()]
+        except OSError:
+            return None
+        for v in vrstice:
+            p, s = map(int, v.split(':'))
+            if (p, s) in [(t[2], t[3]) for t in tecejo] or poskusi.get((p, s), 0) >= 2:
+                continue
+            koncan = os.path.exists(f'{RUNS}/P{p}/seed{s}/tcr/preds.npz') and \
+                not os.path.exists(f'{RUNS}/P{p}/seed{s}/tcr/vmesno.pt')
+            if koncan or (p, s) in uspesni:
+                continue
+            return p, s
+        return None
+
+    while True:
+        while len(tecejo) < vzporedno:
+            n = naslednji()
+            if n is None:
+                break
+            p, s = n
+            poskusi[(p, s)] = poskusi.get((p, s), 0) + 1
+            log = open(f'{LOGI}/P{p}_s{s}_{poskusi[(p, s)]}.log', 'w')
+            tecejo.append((subprocess.Popen(ukaz(p, s), stdout=log, stderr=subprocess.STDOUT, env=okolje(vzporedno)),
+                           log, p, s, time.time()))
+            stanje(f'začetek P{p} seme {s} (poskus {poskusi[(p, s)]})')
+        if not tecejo:
+            break
+        time.sleep(20)
+        for opr in list(tecejo):
+            proc, log, p, s, tz = opr
+            if proc.poll() is None:
+                continue
+            log.close()
+            tecejo.remove(opr)
+            rep = open(log.name).read().splitlines()[-3:]
+            ok = proc.returncode == 0 and any('KONEC' in v for v in rep)
+            if ok:
+                uspesni.add((p, s))
+            stanje(f'konec P{p} seme {s}: {"ok" if ok else "NAPAKA"} ({(time.time() - tz) / 60:.1f} min) | '
+                   f'{rep[-1][:200] if rep else ""}')
+    stanje(f'VRSTA KONČANA v {(time.time() - t0) / 60:.1f} min')
+
+
 def ocena(ponovitve=10, razlicice=('rna_tcr', 'rna_flux_tcr', 'flux_tcr', 'tcr')):
     u = [sys.executable, f'{SKRIPTE}/ekspanzija_mc.py', '--podatki', POD, '--zagoni', ZAGONI, RUNS,
          '--razlicice', *razlicice, '--ponovitve', str(ponovitve),
@@ -160,6 +220,8 @@ if __name__ == '__main__':
         uci(int(sys.argv[2]), sys.argv[3:])
     elif ukaz_ == 'ocena':        # ocena [PONOVITVE [RAZLIČICA ...]]
         ocena(int(sys.argv[2]) if len(sys.argv) > 2 else 10, *([sys.argv[3:]] if len(sys.argv) > 3 else []))
+    elif ukaz_ == 'vrsta':        # vrsta VZPOREDNO [P:S ...] (brez P:S uporabi obstoječo vrsta.txt)
+        vrsta(int(sys.argv[2]), sys.argv[3:] or None)
     elif ukaz_ == 'vse':
         uci(int(sys.argv[2]), VSI)
         ocena()
