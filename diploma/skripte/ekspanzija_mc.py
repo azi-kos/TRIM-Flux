@@ -221,6 +221,9 @@ def main():
                             if os.path.exists(os.path.join(z, f'P{p}', f'seed{s}', razl, 'model.pth'))), None)
                 if pot is None:
                     continue
+                if os.path.exists(os.path.join(pot, 'vmesno.pt')):
+                    log(f'{razl} P{p} s{s}: učenje še teče ali je bilo prekinjeno (vmesno.pt), preskočim')
+                    continue
                 f_npz = os.path.join(a.izhod, 'ocene', f'{razl}_P{p}_s{s}.npz')
                 if a.preskoci_obstojece and os.path.exists(f_npz):
                     log(f'{razl} P{p} s{s}: že ocenjen, preskočim')

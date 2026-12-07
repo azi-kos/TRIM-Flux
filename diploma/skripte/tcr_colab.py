@@ -6,7 +6,8 @@
   python tcr_colab.py hitrost N KORAKOV         # N hkratnih učenj (P24, semena 0..N-1), ms na korak
   python tcr_colab.py uci VZPOREDNO P:S ...     # zagoni trim_tcr.py (npr. 23:0 24:1), največ VZPOREDNO hkrati;
                                                 # ob napaki enkrat znova z --nadaljuj
-  python tcr_colab.py ocena [PONOVITVE]         # ekspanzija_mc.py za rna_tcr, rna_flux_tcr, flux_tcr in tcr
+  python tcr_colab.py ocena [PONOVITVE [RAZL…]] # ekspanzija_mc.py (privzeto rna_tcr, rna_flux_tcr, flux_tcr, tcr);
+                                                # zagone, ki se še učijo (vmesno.pt), preskoči
   python tcr_colab.py vse VZPOREDNO             # uci 23:0 … 24:2 in nato ocena
 Kratko stanje sproti piše v /content/tcr/stanje.txt, podrobnosti so v dnevnikih zagonov in /content/tcr/logi/.
 """
@@ -99,7 +100,7 @@ def hitrost(n_proc, koraki):
         konec = [v for v in vrstice if 'Učenje končano' in v or 'Error' in v or 'Traceback' in v]
         print(f'proces {i}: {ms[-1]:.0f} ms na korak | {konec[-1] if konec else vrstice[-1:]}', flush=True)
     os.system('nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu --format=csv,noheader')
-    stanje(f'hitrost: {n_proc} procesov, {koraki} korakov v {skupaj:.0f} s, ms na korak {[round(m) for m in ms]}, '
+    stanje(f'hitrost: {n_proc} procesov, {koraki} korakov v {skupaj:.0f} s, ms na korak {[round(m, 0) for m in ms]}, '
            f'pretok {n_proc * 1000 / max(sum(ms) / len(ms), 1e-9):.2f} korakov/s')
 
 
@@ -136,9 +137,9 @@ def uci(vzporedno, opravila):
     stanje(f'UČENJE KONČANO v {(time.time() - t0) / 60:.1f} min')
 
 
-def ocena(ponovitve=10):
+def ocena(ponovitve=10, razlicice=('rna_tcr', 'rna_flux_tcr', 'flux_tcr', 'tcr')):
     u = [sys.executable, f'{SKRIPTE}/ekspanzija_mc.py', '--podatki', POD, '--zagoni', ZAGONI, RUNS,
-         '--razlicice', 'rna_tcr', 'rna_flux_tcr', 'flux_tcr', 'tcr', '--ponovitve', str(ponovitve),
+         '--razlicice', *razlicice, '--ponovitve', str(ponovitve),
          '--izhod', f'{TCR}/ocena', '--logi', f'{SKRIPTE}/../../results/logs/logs', '--preskoci-obstojece']
     if '--naprava' in DODATNO:
         u += ['--naprava', DODATNO[DODATNO.index('--naprava') + 1]]
@@ -157,8 +158,8 @@ if __name__ == '__main__':
         hitrost(int(sys.argv[2]), int(sys.argv[3]))
     elif ukaz_ == 'uci':
         uci(int(sys.argv[2]), sys.argv[3:])
-    elif ukaz_ == 'ocena':
-        ocena(int(sys.argv[2]) if len(sys.argv) > 2 else 10)
+    elif ukaz_ == 'ocena':        # ocena [PONOVITVE [RAZLIČICA ...]]
+        ocena(int(sys.argv[2]) if len(sys.argv) > 2 else 10, *([sys.argv[3:]] if len(sys.argv) > 3 else []))
     elif ukaz_ == 'vse':
         uci(int(sys.argv[2]), VSI)
         ocena()
