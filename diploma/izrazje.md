@@ -8,6 +8,7 @@ Vsak pojem v diplomi poimenujemo vedno enako (Navodila FKKT 2026: »isti pojem v
 | receptor celic T (TCR) | T-celični receptor | *T-cell receptor* | |
 | klon, klonska ekspanzija, namnožitev klona | ekspanzija klona, razširitev | *clone, clonal expansion* | |
 | psevdoklon | psevdo-klon | *pseudoclone* | skupina generiranih TCR pod pragom razdalje |
+| številčnost klona (psevdoklona) | velikost klona | *clone size* | število celic klona v vzorcu; »velikost« le za pravo velikost klona v telesu; predlog »s številčnostjo« (odločitev 8. 12. 2026) |
 | kvadrant | | | kombinacija tkivo × faza: kri ali tumor, pred ali po zdravljenju |
 | izpuščeni bolnik, shema »izpusti enega bolnika« | testni pacient, heldout | *held-out patient, leave-one-out* | |
 | bolnik | pacient | | |

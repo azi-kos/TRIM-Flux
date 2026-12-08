@@ -1,9 +1,9 @@
 <!-- ~6 strani. Samo rezultati (razprava je v ločenem poglavju, navodila Biokemija v1.2).
      Številke: zapisi zagonov results/logs/logs/*.json → diploma/skripte/rezultati_napovedi.py (diploma/rezultati/),
      intervali po klonih → diploma/skripte/intervali_po_klonih.py (diploma/rezultati/intervali_po_klonih/),
-     velikost klona → diploma/skripte/colab_preverba_klonov.ipynb (diploma/rezultati/preverba_klonov/).
+     številčnost klona → diploma/skripte/colab_preverba_klonov.ipynb (diploma/rezultati/preverba_klonov/).
      Številke z oznako »ZVEZEK« pridejo iz diploma/skripte/colab_statistika.ipynb.
-     Vrstni red (po prvem krogu ocene, 17. 11.): podatki → vse napovedi in semena → H1 → velikost klona (naknadno)
+     Vrstni red (po prvem krogu ocene, 17. 11.): podatki → vse napovedi in semena → H1 → številčnost klona (naknadno)
      → lastnosti fluksov → H2 → H3.
      Kontrolni seznam: vsak prikazan rezultat opisan v besedilu s sklicem (»slika 4«, »tabela 2«, mala začetnica);
      slike lastne, vse oznake v slovenščini, decimalna vejica; opis POD sliko, pri tabeli NAD tabelo. -->
@@ -40,7 +40,7 @@ Table: Tabela 2: AUC napovedi klonske ekspanzije modela TRIM pri izpuščenih bo
 |  | povprečje | 0,853 | 0,813 |
 |  | ansambel | 0,929 (0,784–0,964) | 0,872 (0,446–0,972) |
 
-Model je velikemu deležu celic pripisal oceno $y_i = 0$ (enačba 6), ker je bila povprečna velikost njihovega psevdoklona v krvi pred zdravljenjem manjša od 2. Pri različicah z RNA je bil ta delež pri bolniku 23 med 48 in 54 %, pri bolniku 24 pa med 90 in 96 %. Pri različici fluksi + TCR je bil med 0 in 53 % pri bolniku 23 in med 45 in 86 % pri bolniku 24. Celic z oceno 0 model med seboj ne razvrsti, zato imajo krivulje ROC pri bolniku 24 dolg raven odsek do točke (1, 1) (slika 4B).
+Model je velikemu deležu celic pripisal oceno $y_i = 0$ (enačba 6), ker je bila povprečna številčnost njihovega psevdoklona v krvi pred zdravljenjem manjša od 2. Pri različicah z RNA je bil ta delež pri bolniku 23 med 48 in 54 %, pri bolniku 24 pa med 90 in 96 %. Pri različici fluksi + TCR je bil med 0 in 53 % pri bolniku 23 in med 45 in 86 % pri bolniku 24. Celic z oceno 0 model med seboj ne razvrsti, zato imajo krivulje ROC pri bolniku 24 dolg raven odsek do točke (1, 1) (slika 4B).
 
 ![Slika 4: Krivulje ROC napovedi klonske ekspanzije pri izpuščenem bolniku 23 (A) in 24 (B). Vsaka črta je en zagon (seme); barva in vrsta črte označujeta različico modela. Diagonala ustreza naključnemu ugibanju.](slike/roc_izpusceni_bolniki.png){width=100%}
 
@@ -73,34 +73,34 @@ Pri pragu z največjim Youdenovim indeksom je različica RNA + TCR pri bolniku 2
 
 Resnične in generirane celice bolnika 23 v vseh štirih kvadrantih prikazuje slika P2 v Prilogi. <!-- ZVEZEK: umap_bolnik23.csv; preveri, da stavek drži, ko bo slika. -->
 
-## Velikost klona pred zdravljenjem kot izhodišče (naknadna analiza)
+## Številčnost klona pred zdravljenjem kot izhodišče (naknadna analiza)
 
-Velikost klona v krvi pred zdravljenjem je ekspanzijo napovedala z AUC 0,958 pri bolniku 23 in 0,950 pri bolniku 24 (tabela 4). To je več kot v katerem koli posameznem zagonu modela TRIM (tabela 2). Razlika med ansamblom vseh zagonov in velikostjo klona je bila pri bolniku 23 −0,018 (95-% interval bootstrap od −0,048 do 0,028), pri bolniku 24 pa 0,027 (od −0,013 do 0,193). Število celic klona samo pri izpuščenem bolniku je dalo skoraj enako AUC kot število prek vseh bolnikov (0,959 in 0,929), število celic klona v tumorju pred zdravljenjem pa ekspanzije pri bolniku 24 ni napovedalo (0,535). Bolnik 23 vzorca tumorja pred zdravljenjem ni imel.
+Številčnost klona v krvi pred zdravljenjem je ekspanzijo napovedala z AUC 0,958 pri bolniku 23 in 0,950 pri bolniku 24 (tabela 4). To je več kot v katerem koli posameznem zagonu modela TRIM (tabela 2). Razlika med ansamblom vseh zagonov in številčnostjo klona je bila pri bolniku 23 −0,018 (95-% interval bootstrap od −0,048 do 0,028), pri bolniku 24 pa 0,027 (od −0,013 do 0,193). Število celic klona samo pri izpuščenem bolniku je dalo skoraj enako AUC kot število prek vseh bolnikov (0,959 in 0,929), število celic klona v tumorju pred zdravljenjem pa ekspanzije pri bolniku 24 ni napovedalo (0,535). Bolnik 23 vzorca tumorja pred zdravljenjem ni imel.
 
-Table: Tabela 4: AUC velikosti klona v krvi pred zdravljenjem in ansamblov modela TRIM pri izpuščenih bolnikih. Ansambel je povprečje rangov ocen vseh zagonov različice, »vsi zagoni« pa povprečje rangov vseh zagonov bolnika. Pri celicah je v oklepaju 95-% interval bootstrap po klonih, pri klonih pa 95-% interval zaupanja po DeLongu. V vrstici z oznako bolnika je število celic oziroma klonov, v oklepaju pa število ekspandiranih. Pri bolniku 24 sta bila med kloni z eno celico ekspandirana le dva, zato AUC v tej skupini ne navajamo.
+Table: Tabela 4: AUC številčnosti klona v krvi pred zdravljenjem in ansamblov modela TRIM pri izpuščenih bolnikih. Ansambel je povprečje rangov ocen vseh zagonov različice, »vsi zagoni« pa povprečje rangov vseh zagonov bolnika. Pri celicah je v oklepaju 95-% interval bootstrap po klonih, pri klonih pa 95-% interval zaupanja po DeLongu. V vrstici z oznako bolnika je število celic oziroma klonov, v oklepaju pa število ekspandiranih. Pri bolniku 24 sta bila med kloni z eno celico ekspandirana le dva, zato AUC v tej skupini ne navajamo.
 
 | Ocena | Vse celice | Celice iz klonov z eno celico | Kloni |
 |----------------------|---------------------|---------------------|---------------------|
 | **bolnik 23** | 1159 (364) | 548 (10) | 634 (27) |
-| velikost klona | 0,958 (0,746–0,984) | 0,500 | 0,766 (0,670–0,863) |
+| številčnost klona | 0,958 (0,746–0,984) | 0,500 | 0,766 (0,670–0,863) |
 | RNA + TCR | 0,936 (0,791–0,969) | 0,849 (0,701–0,969) | 0,890 (0,829–0,951) |
 | fluksi + TCR | 0,796 (0,545–0,866) | 0,443 (0,226–0,652) | 0,558 (0,433–0,683) |
 | RNA + fluksi + TCR | 0,929 (0,784–0,964) | 0,917 (0,866–0,961) | 0,895 (0,858–0,932) |
 | vsi zagoni | 0,940 (0,769–0,975) | 0,814 (0,609–0,975) | 0,864 (0,785–0,944) |
 | **bolnik 24** | 523 (23) | 475 (2) | 497 (7) |
-| velikost klona | 0,950 (0,721–0,998) | – | 0,846 (0,662–1,000) |
+| številčnost klona | 0,950 (0,721–0,998) | – | 0,846 (0,662–1,000) |
 | RNA + TCR | 0,958 (0,832–0,992) | – | 0,966 (0,946–0,987) |
 | fluksi + TCR | 0,916 (0,736–0,971) | – | 0,838 (0,707–0,969) |
 | RNA + fluksi + TCR | 0,872 (0,446–0,972) | – | 0,683 (0,468–0,898) |
 | vsi zagoni | 0,977 (0,913–0,995) | – | 0,952 (0,903–1,000) |
 
-Ekspandirane celice so izvirale iz malo klonov. Pri bolniku 23 je bilo od 364 celic iz ekspandiranih klonov 309 iz štirih klonov z več kot 10 celicami v krvi pred zdravljenjem. Delež ekspandiranih klonov je naraščal z velikostjo klona. Med kloni z eno celico je bil 1,8 % pri bolniku 23 in 0,4 % pri bolniku 24, vsi kloni z več kot 10 celicami pa so bili ekspandirani (slika 6A, B).
+Ekspandirane celice so izvirale iz malo klonov. Pri bolniku 23 je bilo od 364 celic iz ekspandiranih klonov 309 iz štirih klonov z več kot 10 celicami v krvi pred zdravljenjem. Delež ekspandiranih klonov je naraščal s številčnostjo klona. Med kloni z eno celico je bil 1,8 % pri bolniku 23 in 0,4 % pri bolniku 24, vsi kloni z več kot 10 celicami pa so bili ekspandirani (slika 6A, B).
 
-Med celicami iz klonov z eno celico v krvi pred zdravljenjem velikost klona celic ne loči. Pri bolniku 23 je bilo takih klonov 548, ekspandiranih (z vsaj dvema celicama po zdravljenju) pa 10. Ansambel različice RNA + fluksi + TCR je med njimi dosegel AUC 0,917, ansambel različice RNA + TCR 0,849, ansambel različice fluksi + TCR pa 0,443 (tabela 4). Na ravni klonov sta imeli različici z RNA pri bolniku 23 višjo AUC kot velikost klona (0,890 in 0,895 proti 0,766; parni DeLongov test, obakrat *p* = 0,005), različica fluksi + TCR pa nižjo (0,558; *p* = 0,001). Pri bolniku 24 se na ravni klonov nobena različica od velikosti klona ni statistično značilno razlikovala (*p* ≥ 0,085). Med celicami iz klonov z vsaj dvema celicama je bila velikost klona pri bolniku 23 boljša od vseh ansamblov (AUC 0,925 proti 0,661–0,856). Ko smo celice razvrstili po velikosti klona in celice iz klonov enake velikosti še po oceni modela, se je AUC pri bolniku 23 povečala z 0,958 na 0,965 z ansamblom različice RNA + TCR (interval razlike od 0,002 do 0,046) in na 0,966 z ansamblom različice RNA + fluksi + TCR (od 0,002 do 0,051).
+Med celicami iz klonov z eno celico v krvi pred zdravljenjem številčnost klona celic ne loči. Pri bolniku 23 je bilo takih klonov 548, ekspandiranih (z vsaj dvema celicama po zdravljenju) pa 10. Ansambel različice RNA + fluksi + TCR je med njimi dosegel AUC 0,917, ansambel različice RNA + TCR 0,849, ansambel različice fluksi + TCR pa 0,443 (tabela 4). Na ravni klonov sta imeli različici z RNA pri bolniku 23 višjo AUC kot številčnost klona (0,890 in 0,895 proti 0,766; parni DeLongov test, obakrat *p* = 0,005), različica fluksi + TCR pa nižjo (0,558; *p* = 0,001). Pri bolniku 24 se na ravni klonov nobena različica od številčnosti klona ni statistično značilno razlikovala (*p* ≥ 0,085). Med celicami iz klonov z vsaj dvema celicama je bila številčnost klona pri bolniku 23 boljša od vseh ansamblov (AUC 0,925 proti 0,661–0,856). Ko smo celice razvrstili po številčnosti klona in celice iz klonov enake številčnosti še po oceni modela, se je AUC pri bolniku 23 povečala z 0,958 na 0,965 z ansamblom različice RNA + TCR (interval razlike od 0,002 do 0,046) in na 0,966 z ansamblom različice RNA + fluksi + TCR (od 0,002 do 0,051).
 
-![Slika 6: Ekspanzija klonov glede na velikost klona in globino vzorčenja. A, B: delež ekspandiranih klonov med kloni izpuščenega bolnika 23 (A) in 24 (B), razvrščenimi po številu celic v krvi pred zdravljenjem; nad stolpcem je število ekspandiranih in vseh klonov, »–« pomeni, da v skupini ni bilo klonov. C: delež celic iz ekspandiranih klonov v krvi pred zdravljenjem in razmerje med številom celic v krvi po zdravljenju in pred njim pri 24 bolnikih z obema vzorcema krvi; ρ je Spearmanov koeficient korelacije, modri točki sta izpuščena bolnika.](slike/velikost_klona.png){width=100%}
+![Slika 6: Ekspanzija klonov glede na številčnost klona in globino vzorčenja. A, B: delež ekspandiranih klonov med kloni izpuščenega bolnika 23 (A) in 24 (B), razvrščenimi po številu celic v krvi pred zdravljenjem; nad stolpcem je število ekspandiranih in vseh klonov, »–« pomeni, da v skupini ni bilo klonov. C: delež celic iz ekspandiranih klonov v krvi pred zdravljenjem in razmerje med številom celic v krvi po zdravljenju in pred njim pri 24 bolnikih z obema vzorcema krvi; ρ je Spearmanov koeficient korelacije, modri točki sta izpuščena bolnika.](slike/velikost_klona.png){width=100%}
 
-Delež celic iz ekspandiranih klonov se je med 24 bolniki z obema vzorcema krvi gibal od 0 do 31 % in je bil povezan z razmerjem med številom celic, zajetih v krvi po zdravljenju in pred njim (Spearmanov ρ = 0,58, *p* = 0,003; slika 6C). Pri oznaki iz deležev je bila povezava šibkejša (ρ = 0,32, *p* = 0,13). Pri bolniku 23 je oznaka iz deležev spremenila oznako 62 od 1159 celic (302 ekspandirane namesto 364), velikost klona je pri njej dosegla AUC 0,931, ansambel različice RNA + TCR pa 0,894. Pri bolniku 24 se je spremenila oznaka ene celice. Bolnik 23 je bil med vsemi bolniki najbolj klonalen: v klonih z eno celico je bilo le 47 % njegovih celic iz krvi pred zdravljenjem, pri ostalih bolnikih z obema vzorcema krvi pa od 63 do 99 %.
+Delež celic iz ekspandiranih klonov se je med 24 bolniki z obema vzorcema krvi gibal od 0 do 31 % in je bil povezan z razmerjem med številom celic, zajetih v krvi po zdravljenju in pred njim (Spearmanov ρ = 0,58, *p* = 0,003; slika 6C). Pri oznaki iz deležev je bila povezava šibkejša (ρ = 0,32, *p* = 0,13). Pri bolniku 23 je oznaka iz deležev spremenila oznako 62 od 1159 celic (302 ekspandirane namesto 364), številčnost klona je pri njej dosegla AUC 0,931, ansambel različice RNA + TCR pa 0,894. Pri bolniku 24 se je spremenila oznaka ene celice. Bolnik 23 je bil med vsemi bolniki najbolj klonalen: v klonih z eno celico je bilo le 47 % njegovih celic iz krvi pred zdravljenjem, pri ostalih bolnikih z obema vzorcema krvi pa od 63 do 99 %.
 
 ## Lastnosti ocen metabolnih fluksov
 
