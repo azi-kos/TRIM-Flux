@@ -7,7 +7,7 @@ Postopek je enak kot v notebooks*/04_expansion_eval*.ipynb in v napoved_rna.py (
   - num_samples = max(1, int(10000 / n_BB)) vzorcev z ~ N(mu, exp(logvar)) za vsako celico, dekodiranih v TCR v
     pogojih kri pred (BB) in kri po (BA) z vložitvijo izpuščenega bolnika;
   - psevdokloni v vsakem pogoju s požrešnim združevanjem po razdalji L1 s pragom thresh_fitted / 2;
-  - ocena celice y = povprečna velikost psevdoklona v BA / v BB, enaka 0, če je ta v BB manjša od 2;
+  - ocena celice y = povprečna številčnost psevdoklona v BA / v BB, enaka 0, če je ta v BB manjša od 2;
   - oznaka x = klon ima v krvi po zdravljenju več celic kot pred njim (števila iz df_all_tcrs, vsi bolniki).
 Zvezek 04 to naredi enkrat, zato je AUC posameznega zagona odvisen od naključnih števil (sd okoli 0,01–0,02,
 mc_auc.json v diploma/rezultati/napoved_rna). Tu oceno ponovimo R-krat (privzeto 10). Ponovitev r ima pri vseh
@@ -15,7 +15,7 @@ zagonih istega bolnika ista naključna števila (vzorci z in vrstni red združev
 različicami parne. Zvezek računa psevdoklone še za oba pogoja tumorja, ki pa na y ne vplivata.
 
 Za vsak zagon zapiše:
-  ocene/{različica}_P{bolnik}_s{seme}.npz  y (R × n_BB), x, klon, pred (velikost klona v BB), velikosti
+  ocene/{različica}_P{bolnik}_s{seme}.npz  y (R × n_BB), x, klon, pred (številčnost klona v BB), velikosti
                                            psevdoklonov v BB in BA, auc po ponovitvah, prag, K
   logi/{različica}_P{bolnik}_seed{seme}_{čas}.json  zapis v obliki log_run iz zvezka 04 (x_true, y_score) s prvo
                                            ponovitvijo (ena ocena kot v zvezku), v »extra« vse ponovitve

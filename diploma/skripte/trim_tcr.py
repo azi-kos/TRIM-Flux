@@ -12,7 +12,7 @@ np.random pred vsem drugim, zato sta paket learn_emb in vrstni red paketov pri i
 
 Vhod modela je vložitev TCR iz avtokodirnika (tcr_ae/step_50100/data_tcr.pkl), ki je enaka za vse celice z istim
 zaporedjem TCR, in vložitve pogojev (tkivo, faza, bolnik). Model torej ne vidi ničesar, kar bi celice istega klona
-v istem pogoju razlikovalo; velikost klona lahko »vidi« le prek števila enakih vhodov.
+v istem pogoju razlikovalo; številčnost klona lahko »vidi« le prek števila enakih vhodov.
 
 Po učenju (kot zvezek 03) izračuna z celic izpuščenega bolnika (recon_tcr_z), napovedi TCR iz z ~ N(0, I) in prag
 psevdoklonov (get_pseudoclones) ter zapiše model.pth, model_step10000.pth, model_step20000.pth, preds.npz, args.txt,

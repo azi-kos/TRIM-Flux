@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Primerjava različice TRIM samo s TCR z ostalimi različicami in z velikostjo klona (ablacija, 7. 12. 2026).
+"""Primerjava različice TRIM samo s TCR z ostalimi različicami in s številčnostjo klona (ablacija, 7. 12. 2026).
 
-Bere ocene iz ekspanzija_mc.py (ocene/*.npz: y za vsako ponovitev, oznaka x, klon, velikost klona v krvi pred
+Bere ocene iz ekspanzija_mc.py (ocene/*.npz: y za vsako ponovitev, oznaka x, klon, številčnost klona v krvi pred
 zdravljenjem) in izvirne zapise zagonov (results/logs/logs, ena ocena na zagon iz zvezka 04). Za bolnika 23 in 24:
 
   1. zagoni: AUC na celicah (povprečje in sd čez ponovitve ocene), AUC povprečja rangov čez ponovitve, AUC znotraj
      klonov z eno celico pred zdravljenjem (pred = 1), na ravni klonov, delež celic z y > 0 in AUC iz izvirnega
      zapisa;
-  2. celice, kloni z eno celico in raven klonov: AUC velikosti klona (krv_pred), ansamblov (povprečje rangov čez
+  2. celice, kloni z eno celico in raven klonov: AUC številčnosti klona (krv_pred), ansamblov (povprečje rangov čez
      semena, vsak zagon s povprečjem rangov čez ponovitve) in posameznih zagonov z intervali (celice: bootstrap po
      klonih; raven klonov: DeLong, kloni so neodvisni);
-  3. parne primerjave ansamblov z velikostjo klona in z različico tcr (bootstrap po klonih, na ravni klonov DeLong);
-  4. leks[...]: celice razvrstimo po velikosti klona, vezi razbije ocena TRIM (ali ocena pove kaj o klonih enake
-     velikosti);
-  5. mehanizem: delež celic z y > 0 po velikosti klona in Spearmanova korelacija ocene z velikostjo klona.
+  3. parne primerjave ansamblov s številčnostjo klona in z različico tcr (bootstrap po klonih, na ravni klonov DeLong);
+  4. leks[...]: celice razvrstimo po številčnosti klona, vezi razbije ocena TRIM (ali ocena pove kaj o klonih enake
+     številčnosti);
+  5. mehanizem: delež celic z y > 0 po številčnosti klona in Spearmanova korelacija ocene s številčnostjo klona.
 
 Statistične funkcije so iz colab_preverba_klonov.ipynb (AUC z rangi, hitri DeLong, bootstrap po klonih z istimi
 izbirami klonov za vse ocene, zato so razlike parne).
@@ -36,7 +36,7 @@ SEME_BOOT = 0
 Z95 = norm.ppf(0.975)
 VRSTNI_RED = ['rna_tcr', 'rna_flux_tcr', 'rna_gem_tcr', 'flux_tcr', 'tcr']
 IMENA = {'rna_tcr': 'RNA + TCR', 'rna_flux_tcr': 'RNA + fluksi + TCR', 'rna_gem_tcr': 'RNA + Human-GEM + TCR',
-         'flux_tcr': 'fluksi + TCR', 'tcr': 'samo TCR', 'krv_pred': 'velikost klona (kri pred)'}
+         'flux_tcr': 'fluksi + TCR', 'tcr': 'samo TCR', 'krv_pred': 'številčnost klona (kri pred)'}
 VELIKOSTI = [(1, 1, '1'), (2, 2, '2'), (3, 5, '3-5'), (6, 10, '6-10'), (11, np.inf, '>10')]
 
 

@@ -5,7 +5,7 @@ Celic krvi pred zdravljenjem 1159 (ekspandiranih 364), klonov 634 (ekspandiranih
 
 | Ocena | Celice | Kloni z eno celico | Raven klonov |
 |---|---|---|---|
-| velikost klona (kri pred) | 0,958 (0,746–0,984) | 0,500 (0,500–0,500) | 0,766 (0,670–0,863) |
+| številčnost klona (kri pred) | 0,958 (0,746–0,984) | 0,500 (0,500–0,500) | 0,766 (0,670–0,863) |
 | RNA + TCR, ansambel | 0,963 (0,802–0,986) | 0,923 (0,851–0,972) | 0,912 (0,876–0,948) |
 | RNA + fluksi + TCR, ansambel | 0,929 (0,783–0,962) | 0,938 (0,905–0,965) | 0,908 (0,879–0,938) |
 | RNA + Human-GEM + TCR, ansambel | 0,961 (0,809–0,985) | 0,858 (0,698–0,979) | 0,892 (0,829–0,954) |
@@ -28,7 +28,7 @@ Celic krvi pred zdravljenjem 523 (ekspandiranih 23), klonov 497 (ekspandiranih 7
 
 | Ocena | Celice | Kloni z eno celico | Raven klonov |
 |---|---|---|---|
-| velikost klona (kri pred) | 0,950 (0,721–0,998) | 0,500 (0,500–0,500) | 0,846 (0,662–1,000) |
+| številčnost klona (kri pred) | 0,950 (0,721–0,998) | 0,500 (0,500–0,500) | 0,846 (0,662–1,000) |
 | RNA + TCR, ansambel | 0,963 (0,898–0,993) | 0,927 (0,838–1,000) | 0,953 (0,907–0,998) |
 | RNA + fluksi + TCR, ansambel | 0,972 (0,890–0,995) | 0,899 (0,780–1,000) | 0,944 (0,885–1,000) |
 | RNA + Human-GEM + TCR, ansambel | 0,930 (0,778–0,994) | 0,976 (0,958–0,989) | 0,956 (0,913–0,999) |
