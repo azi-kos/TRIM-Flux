@@ -1,31 +1,10 @@
 #!/usr/bin/env python3
-"""Preizkus GNN na stehiometrijski matriki S: ali RNA in Human-GEM skupaj prineseta dodatno informacijo.
+"""Preizkus GNN na grafu reakcij Human-GEM: ali RNA in GEM skupaj napovesta ekspanzijo bolje kot vsi geni.
 
-Nadaljuje preizkus_gem.py (isti izbor celic, ista oznaka, ocena na klonih z eno celico, AUC samo znotraj bolnika,
-bootstrap po bolnikih). Glavno vprašanje je, ali vsi geni + GEM napovedo ekspanzijo bolje kot vsi geni sami.
+Izbor celic in ocena sta ista kot v preizkus_gem.py, ki mora biti v isti mapi.
 
-Graf: vozlišča so reakcije Human-GEM 2.1.1 (brez izmenjalnih, umetnih in »pool« reakcij). Dve reakciji povežemo,
-če si delita metabolit (iz matrike S). Izpustimo valutne metabolite (H2O, H+, ATP, NAD(P)H, ...) in metabolite
-v več kot MAX_STOPNJA_MET reakcijah, sicer bi bil graf skoraj poln. Normalizacija GCN: D^-1/2 (A + I) D^-1/2.
-Signal vozlišča za celico je RAS reakcije (pravilo GPR: OR = vsota, AND = povprečje), z-vrednost po reakciji;
-reakcije brez GPR imajo 0.
-
-Nabori (logistična regresija LOPO, kot v preizkus_gem.py, vsak nabor 30 glavnih komponent):
-  vsi_geni, trim_rna_pca, programi   osnove in pozitivna kontrola združevanja
-  gpr                                RAS vseh reakcij grafa (brez grafa)
-  sgc                                linearni GNN brez učenja (SGC): RAS · Â^K
-GNN z učenjem (PyTorch, GPU), za vsakega bolnika naučen na ostalih bolnikih, povprečje N_SEMEN semen:
-  gnn                                2 sloja GCN na grafu reakcij, branje po podsistemih, logit
-  skupni_vsi_gnn                     isti GNN + 30 glavnih komponent vseh genov v isti glavi (RNA in GEM skupaj)
-  skupni_vsi                         ista glava in učenje samo na vseh genih (osnova za skupni model)
-  (vozlišče: z-RAS · w + vgradnja reakcije; branje: povprečje vhodnega in razširjenega signala po podsistemih)
-Pozno združevanje: vsi_geni+X = vsota z-vrednosti ocen obeh modelov znotraj bolnika (brez oznak).
-Kontroli za vsak nabor z GEM:
-  *_premesan    ista topologija grafa, vrednosti RAS naključno premešane med reakcijami z GPR
-  *_nakljucni   ista pravila GPR in isti graf, geni zamenjani z naključnimi nemetabolnimi geni podobnega izražanja
-
-Zagon (mapa --podatki kot pri preizkus_gem.py; preizkus_gem.py mora biti v isti mapi):
-  python preizkus_gnn.py --podatki /content/data/processed --izhod /content/izhod_gnn
+Zagon:
+  python preizkus_gnn.py --podatki <mapa s pickli> --izhod <mapa>
 """
 import argparse
 import collections
@@ -47,19 +26,19 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import preizkus_gem as pg  # noqa: E402
-from preizkus_gem import log, beri_pkl  # noqa: E402
+import preizkus_gem as pg
+from preizkus_gem import log, beri_pkl
 
 IZLOCENI_PODSISTEMI = {'Exchange/demand reactions', 'Artificial reactions', 'Pool reactions'}
-VALUTNI_METABOLITI = {   # imena v Human-GEM; izpustimo jih v vseh predelkih
+VALUTNI_METABOLITI = {
     'H+', 'H2O', 'CoA', 'acetyl-CoA', 'ATP', 'ADP', 'AMP', 'GTP', 'GDP', 'GMP', 'UTP', 'UDP', 'UMP', 'CTP', 'CDP', 'CMP',
     'ITP', 'IDP', 'NAD+', 'NADH', 'NADP+', 'NADPH', 'FAD', 'FADH2', 'Pi', 'PPi', 'O2', 'CO2', 'HCO3-', 'H2O2', 'NH3',
     'Na+', 'K+', 'chloride', 'sulfate', 'Fe2+', 'Fe3+', 'Ca2+', 'Mg2+', 'Zn2+', 'Cu2+', 'Mn2+', 'Co2+', 'iodide',
     'electron'}
 MAX_STOPNJA_MET = 100     # metabolit v več reakcijah (v istem predelku) je središče, ne povezava
 K_SGC = 2
-N_NULL = 10               # ponovitve kontrol pri naborih brez učenja
-N_SEMEN = 3               # semena GNN; ocene povprečimo
+N_NULL = 10
+N_SEMEN = 3
 EPOHE = 15
 VELIKOST_SVEZNJA = 256
 SKRITE = 16
@@ -145,7 +124,6 @@ def main():
         f'sklearn {sklearn.__version__} | pandas {pd.__version__}')
     P = args.podatki
 
-    # 1. izbor celic in oznaka (enako kot preizkus_gem.py)
     lab = beri_pkl(os.path.join(P, 'data_labels.pkl')).reset_index(drop=True)
     stevila = beri_pkl(os.path.join(P, 'df_all_tcrs.pkl')).fillna(0).values
     kri = lab['Tissue'] == 0
@@ -172,11 +150,10 @@ def main():
     log(f'Izbranih celic {len(celice)}, z eno celico {sing.sum()}, ekspandiranih {int(y[sing].sum())}; '
         f'bolnikov z obema razredoma {len(eval_bolniki)}')
 
-    # 2. graf reakcij in RAS
     model, geni_tsv = nalozi_model(args.humangem)
     rxns, A_hat, info = graf_reakcij(model)
     log(f'Graf: {info}')
-    gem = pg.GEM([dict(r) for r in model['reactions']], geni_tsv, geni)   # preslikava genov Human-GEM na naše
+    gem = pg.GEM([dict(r) for r in model['reactions']], geni_tsv, geni)
     pravila, vozlisce_pravilo = {}, np.full(len(rxns), -1)
     for j, r in enumerate(rxns):
         gpr = (r.get('gene_reaction_rule') or '').strip()
@@ -211,7 +188,6 @@ def main():
         V[:, gpr_vozl] = Rz_[:, vozlisce_pravilo[izvor]]
         return V
 
-    # kontrole: premešane dodelitve in naključni geni (kot v preizkus_gem.py)
     rng = np.random.default_rng(SEME + 2)
     premesani = [rng.permutation(gpr_vozl) for _ in range(N_NULL)]
     povp_vsi = np.asarray(Xn.mean(0)).ravel()
@@ -231,7 +207,6 @@ def main():
         nakljucni_Rz.append(ras_pravil(nad)[0])
     log('RAS in kontrole izračunani')
 
-    # 3. nabori brez učenja
     znacilke = {'vsi_geni': pg.pca_redko(Xn[:, np.flatnonzero(Xn.getnnz(axis=0) >= pg.MIN_CELIC_GEN)])}
     pot = os.path.join(P, 'data_rna_pca.pkl')
     if os.path.exists(pot):
@@ -269,7 +244,6 @@ def main():
         np.save(os.path.join(out_dir, 'znacilke', f'X_{ime}.npy'), znacilke[ime])
     log('LOPO za nabore brez učenja končan')
 
-    # 4. GNN z učenjem
     poteki = []
     if not args.brez_gnn:
         import torch
@@ -296,7 +270,7 @@ def main():
                 d = 0
                 if z_grafom:
                     self.w_x = nn.Parameter(0.1 * torch.randn(SKRITE))
-                    self.c = nn.Parameter(0.1 * torch.randn(N, SKRITE))   # vgradnja reakcije
+                    self.c = nn.Parameter(0.1 * torch.randn(N, SKRITE))
                     self.l1, self.l2 = nn.Linear(SKRITE, SKRITE), nn.Linear(SKRITE, SKRITE)
                     self.izpust = nn.Dropout(IZPUST)
                     d += 2 * SKRITE * n_pod
@@ -313,9 +287,9 @@ def main():
                     h0 = x[..., None] * self.w_x + self.c
                     h = self.izpust(torch.relu(self.l1(self.sirjenje(h0))))
                     h = torch.relu(self.l2(self.sirjenje(h)))
-                    hh = torch.cat([h0, h], -1)          # vhodni in razširjeni signal (skok čez sloje)
+                    hh = torch.cat([h0, h], -1)
                     Bn = hh.shape[0]
-                    z = torch.sparse.mm(P_t, hh.permute(1, 0, 2).reshape(N, Bn * 2 * SKRITE))   # povprečje po podsistemih
+                    z = torch.sparse.mm(P_t, hh.permute(1, 0, 2).reshape(N, Bn * 2 * SKRITE))
                     deli.append(self.izpust(z.reshape(n_pod, Bn, 2 * SKRITE).permute(1, 0, 2).reshape(Bn, -1)))
                 if g is not None:
                     deli.append(g)
@@ -381,7 +355,7 @@ def main():
                 ocene[ime] = gnn_lopo(ime, R_, ind, zg, zgen)
         pd.DataFrame(poteki).to_csv(os.path.join(out_dir, 'gnn_izgube.csv'), index=False)
 
-    # 5. pozno združevanje: vsota z-vrednosti ocen znotraj bolnika (brez oznak)
+    # pozno združevanje: vsota z-vrednosti ocen znotraj bolnika
     def z_bolnik(s):
         o = np.full(len(s), np.nan)
         for p in eval_bolniki:
@@ -394,7 +368,6 @@ def main():
         if k != 'vsi_geni' and not k.startswith('skupni'):
             ocene[f'vsi_geni+{k}'] = zz['vsi_geni'] + zz[k]
 
-    # 6. AUC po bolnikih in bootstrap
     def po_bolnikih(s):
         vrst = []
         for p in eval_bolniki:

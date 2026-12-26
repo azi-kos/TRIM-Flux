@@ -1,38 +1,12 @@
 #!/usr/bin/env python3
-"""Ocena napovedi stanja RNA po zdravljenju z obstoječimi modeli TRIM (korak 1 načrta, brez novega učenja).
+"""Ocena napovedi stanja RNA po zdravljenju z naučenimi modeli TRIM.
 
-Vprašanje: ali tretja veja (fluksi scFEA, različica rna_flux_tcr) izboljša napoved stanja RNA po zdravljenju,
-ki jo da TRIM sam, v primerjavi z različico rna_tcr. Načrt je v Claude Doc »Načrt: ali tretja veja izboljša
-napoved RNA« (2026-12-01).
-
-Kako TRIM napove stanje RNA (prostor PCA-100, isti kot vhod modela):
-  kontrafaktno  celice izpuščenega bolnika iz krvi pred zdravljenjem (BB) zakodiramo (povprečje mu in logvar
-                vseh vej, recon_*_z iz preds.npz), vzorčimo z (num_samples = int(10000 / n_BB), kot
-                our_expansion_prediction) in iste z dekodiramo v vseh štirih pogojih (kri/tumor × pred/po).
-                Napovedani premik je povprečje parnih razlik dekodiranih celic.
-  prior         z ~ N(0, I) z vložitvijo izpuščenega bolnika, dekodirano v vseh štirih pogojih (kot preds_rna in
-                slika 4d–e v članku TRIM). prior_npz je isto iz shranjenega preds.npz (ena celica = en vzorec).
-
-Glavna mera: E = ||Δ̂ − Δ|| / ||Δ|| za premik povprečja krvi pred → po (kontrast kri_po, način kontrafaktno),
-Δ = povprečje resničnih celic BA − povprečje resničnih celic BB. E = 1 je napoved »brez spremembe«,
-izhodišče »povprečni premik« je povprečni premik učnih bolnikov (vsi razen izpuščenega). Intervali in
-primerjave: bootstrap po klonih (iste ponovitve za vse zagone istega bolnika, zato parno).
-Merilo (kot H3): tretja veja pomaga, če ima nižji E kot rna_tcr pri vseh semenih pri obeh bolnikih in je
-95-% interval razlike povprečij semen pri obeh bolnikih pod 0; obratno škodi; sicer razlika ni dokazana.
-
-Dodatno: kontrasti tumor_po (BB → TA), tumor_zdravljenje (TB → TA) in tumor_pred (BB → TB, pozitivna kontrola
-učinka tkiva), raven klonov (bolniki z vsaj MIN_KLONOV kloni z ≥ 1 celico BB in ≥ 2 celicama BA), delež CD8 in
-sestava gruč (k-means), energijska razdalja, označevalci (inverzna PCA) ter preverbe: ponovno izračunani z
-proti shranjenim, vložitve pogojev, rekonstrukcija (R²) in ponovljen AUC ekspanzije proti zapisom v logih.
+Mera je E = ||Δ̂ − Δ|| / ||Δ|| v prostoru PCA-100 (E = 1 je napoved brez spremembe), intervali so bootstrap
+po klonih. Primerja različice z RNA (rna_tcr, rna_flux_tcr, rna_gem_tcr) med sabo in z izhodiščema
+»brez spremembe« in »povprečni premik«.
 
 Zagon:
-  python napoved_rna.py --podatki /content/podatki --zagoni /content/zagoni --logi /content/logi --izhod /content/izhod
-Mapa --podatki: data_rna_pca.pkl, data_labels.pkl, df_all_tcrs.pkl, tcr_ae/step_50100/data_tcr.pkl, neobvezno
-rna_pca.pkl in gene_names.pkl (za označevalce). Mapa --zagoni ima zgradbo runs na Drive:
-P{bolnik}/seed{seme}/{različica}/model.pth in preds.npz. Če preds.npz manjka (P24 rna_tcr seme 2), skripta z
-izračuna z enkoderji, vložitve pogojev iz ponovljenega paketa learn_emb (ponovitev preveri na zagonih s
-preds.npz), prag psevdoklonov pa umeri kot get_pseudoclones. Za branje data_labels.pkl potrebuje pandas ≥ 2.3.
-Obstoječih datotek ne spreminja, vse zapiše v novo mapo <izhod>/<čas>/.
+  python napoved_rna.py --podatki <mapa s pickli> --zagoni <runs> --logi <results/logs> --izhod <mapa>
 """
 import argparse
 import glob
@@ -55,20 +29,19 @@ from sklearn.metrics import pairwise_distances, roc_auc_score
 from sklearn.neighbors import KNeighborsClassifier
 from torch import nn
 
-# --- nastavitve -------------------------------------------------------------------------------------------------
 N_TOCK = 10000          # kontrafaktno: num_samples = int(N_TOCK / n_BB), kot our_expansion_prediction
-N_PRIOR = 10000         # prior: število z ~ N(0, I)
+N_PRIOR = 10000
 N_BOOT = 2000
 SEME = 0
 MIN_CELIC = 50          # kvadrant šteje (pri izpuščenem in pri učnih bolnikih), če ima vsaj toliko celic
 MIN_BA_KLON = 2         # raven klonov: klon z vsaj 1 celico BB in vsaj MIN_BA_KLON celicami BA
-MIN_KLONOV = 20         # raven klonov računamo, če ima bolnik vsaj toliko takih klonov
-K_SOSEDOV = 15          # kNN za CD4/CD8
-N_GRUC = 20             # k-means za sestavo
-N_UCNIH = 20000         # celic krvi učnih bolnikov za kNN in k-means
-N_ENERGIJA = 2000       # podvzorec za energijsko razdaljo
-KOS = 4096              # velikost paketa pri kodiranju in dekodiranju
-N_LEARN_EMB = 5120      # n_learn_emb_sample v notebooks/03_trim*.ipynb
+MIN_KLONOV = 20
+K_SOSEDOV = 15
+N_GRUC = 20
+N_UCNIH = 20000
+N_ENERGIJA = 2000
+KOS = 4096
+N_LEARN_EMB = 5120
 DELTA_CONTRASTIVE = 10.0
 TCR_KORAK = 50100
 ID_NULL_TCR = -1
@@ -108,7 +81,6 @@ def md5(pot, kos=1 << 22):
     return h.hexdigest()
 
 
-# --- model (kot Generator v notebooks/03_trim*.ipynb) -----------------------------------------------------------
 class MLP(nn.Module):
     """4 linearni sloji z BatchNorm in LeakyReLU; dekoder ima obrnjene širine (nbase/4, nbase/2, nbase)."""
 
@@ -225,7 +197,6 @@ def ponovi_learn_emb(P, bolnik, seme):
     return np.flatnonzero(ucna)[np.asarray(r[:N_LEARN_EMB])]
 
 
-# --- podatki ----------------------------------------------------------------------------------------------------
 def nalozi_podatke(mapa):
     oz = beri_pkl(os.path.join(mapa, 'data_labels.pkl'))
     col = {k: oz.columns.get_loc(c) for k, c in STOLPCI.items()}
@@ -250,7 +221,7 @@ def nalozi_podatke(mapa):
             P['komponente'], P['geni'] = komp, geni
         else:
             log('Označevalci preskočeni: oblika komponent', komp.shape, 'genov', len(geni))
-    except Exception as e:   # neobvezno
+    except Exception as e:
         log('Označevalci preskočeni:', repr(e))
     log(f'Podatki: {len(P["rna"])} celic, RNA {rna.shape[1]}, TCR {tcr.shape[1]}, bolnikov {P["bolnik"].max() + 1}')
     return P
@@ -267,9 +238,8 @@ def beri_loge(mapa):
     return auc
 
 
-# --- priprava izpuščenega bolnika (skupna vsem zagonom) ---------------------------------------------------------
 def pripravi_bolnika(P, p, n_boot):
-    ho = np.flatnonzero(P['bolnik'] == p)            # vrstni red kot v preds.npz (mask_leave_out)
+    ho = np.flatnonzero(P['bolnik'] == p)
     kv = P['kvadrant'][ho]
     X = P['rna'][ho].astype(np.float64)
     kloni, inv = np.unique(P['klon'][ho], return_inverse=True)
@@ -288,7 +258,6 @@ def pripravi_bolnika(P, p, n_boot):
     nk = n.sum(1)
     B = {'p': p, 'ho': ho, 'kv': kv, 'inv': inv, 'C': C, 'n': n, 'M': M, 'n_kvadrant': nk.astype(int).tolist()}
 
-    # kontrasti, resnični premiki in izhodišče »povprečni premik« (učni bolniki z obema kvadrantoma)
     B['kontrasti'], B['delta'], B['delta_b'], B['delta_ucni'], B['ucni_bolniki'] = {}, {}, {}, {}, {}
     drugi = [j for j in np.unique(P['bolnik']) if j != p]
     for ime, (s, t) in KONTRASTI.items():
@@ -306,7 +275,6 @@ def pripravi_bolnika(P, p, n_boot):
                                         for j in uc], 0).astype(np.float64)
         B['ucni_bolniki'][ime] = [int(j) for j in uc]
 
-    # raven klonov (kri pred → kri po)
     elig = (n[0] >= 1) & (n[1] >= MIN_BA_KLON)
     B['kloni'] = None
     if elig.sum() >= MIN_KLONOV and 'kri_po' in B['kontrasti']:
@@ -314,7 +282,6 @@ def pripravi_bolnika(P, p, n_boot):
         B['kloni'] = {'idx': e, 'delta': S[1][e] / n[1][e][:, None] - S[0][e] / n[0][e][:, None],
                       'R': np.random.default_rng([SEME, p, 1]).integers(0, len(e), (n_boot, len(e)))}
 
-    # sestava in porazdelitve (kri): kNN CD4/CD8 in k-means na krvi učnih bolnikov
     B['sestava'] = None
     if 'kri_po' in B['kontrasti']:
         idx = np.flatnonzero((P['bolnik'] != p) & (P['tkivo'] == 0))
@@ -338,7 +305,6 @@ def pripravi_bolnika(P, p, n_boot):
                                                            - sest['gruce_resnica']).sum(),
                                  'energija_BA': energija(premik, XBA), 'energija_BB': 0.0}}
 
-    # skupni naključni vzorci (enaki za vse zagone bolnika: parne primerjave z istimi števili)
     B['_eps'], B['_prior'] = {}, {}
     return B
 
@@ -411,7 +377,6 @@ def umeri_prag(G, P, B, rng):
     return float(prag)
 
 
-# --- ocena enega zagona -----------------------------------------------------------------------------------------
 @torch.no_grad()
 def oceni_zagon(pot, P, B, seme, nast, ponovitev_ok, auc_log):
     t0 = time.time()
@@ -425,7 +390,6 @@ def oceni_zagon(pot, P, B, seme, nast, ponovitev_ok, auc_log):
     if npz is not None:
         pr['md5_preds'] = md5(f_npz)
 
-    # vložitve pogojev: preverba (s shranjenim paketom) ali ponovni izračun (brez preds.npz)
     trenutne = {k: getattr(G, k).clone() for k in
                 ('bloodtumor_embeddings_matrix', 'prepost_embeddings_matrix', 'patient_embeddings_matrix')}
     paketi, oznake = None, None
@@ -446,7 +410,6 @@ def oceni_zagon(pot, P, B, seme, nast, ponovitev_ok, auc_log):
             for k, v in nove.items():
                 getattr(G, k).copy_(v)
 
-    # z celic izpuščenega bolnika: shranjeni (preds.npz) ali izračunani z enkoderji; preverba za RNA in TCR
     Z = {b: npz[f'recon_{b}_z'] for b in G.veje if npz is not None and f'recon_{b}_z' in npz.files}
     for b in ('rna', 'tcr'):
         if b in G.veje:
@@ -462,24 +425,21 @@ def oceni_zagon(pot, P, B, seme, nast, ponovitev_ok, auc_log):
     zs = np.stack([Z[b] for b in G.veje]).astype(np.float32)
     mu_vse, lv_vse = torch.from_numpy(zs[..., :D].mean(0)), torch.from_numpy(zs[..., D:].mean(0))
 
-    # rekonstrukcija: mu celic BB in BA dekodiran v lastnem pogoju
     for q in (0, 1):
         X = P['rna'][ho[kv == q]].astype(np.float64)
         if len(X):
             Xh = dekodiraj_v_pogoju(G, 'rna', mu_vse[torch.from_numpy(kv == q)], q, p).numpy()
             pr[f'r2_{KVADRANTI[q]}'] = float(1 - ((X - Xh) ** 2).sum() / ((X - X.mean(0)) ** 2).sum())
 
-    # kontrafaktno: iste z celic BB dekodirane v vseh štirih pogojih (vrstni red vzorcev kot v izvirniku)
     bb = torch.from_numpy(kv == 0)
     mu, std = mu_vse[bb], lv_vse[bb].mul(0.5).exp()
     n_bb = mu.shape[0]
     K = max(1, nast['n_tock'] // n_bb)
     Zs = (mu[None] + eps_bolnika(B, K, n_bb, D) * std[None]).reshape(K * n_bb, D)
-    V = torch.stack([dekodiraj_v_pogoju(G, 'rna', Zs, q, p) for q in range(4)]).numpy()   # (4, K·n_BB, d)
+    V = torch.stack([dekodiraj_v_pogoju(G, 'rna', Zs, q, p) for q in range(4)]).numpy()
     pov = V.reshape(4, K, n_bb, -1).mean(1)
     pr.update(K=K, n_BB=n_bb)
 
-    # prior: z ~ N(0, I) z vložitvijo bolnika; prior_npz iz shranjenih preds_rna
     Zp = prior_bolnika(B, nast['n_prior'], D)
     prior = np.stack([dekodiraj_v_pogoju(G, 'rna', Zp, q, p).mean(0).numpy() for q in range(4)]).astype(np.float64)
     prior_npz = None
@@ -488,7 +448,6 @@ def oceni_zagon(pot, P, B, seme, nast, ponovitev_ok, auc_log):
         prior_npz = np.stack([pr_rna[kv == q].mean(0) if (kv == q).any() else np.full(pr_rna.shape[1], np.nan)
                               for q in range(4)]).astype(np.float64)
 
-    # ponovljena napoved ekspanzije (our_expansion_prediction) za preverbo proti logom
     if not nast['brez_ekspanzije']:
         rng = np.random.default_rng([SEME, p, seme])
         if npz is not None and 'thresh_fitted' in npz.files:
@@ -510,7 +469,6 @@ def oceni_zagon(pot, P, B, seme, nast, ponovitev_ok, auc_log):
     return {'pov': pov.astype(np.float64), 'V': V, 'prior': prior, 'prior_npz': prior_npz, 'preverbe': pr}
 
 
-# --- mere --------------------------------------------------------------------------------------------------------
 def mera(dh, delta):
     nd = np.linalg.norm(delta)
     nh = np.linalg.norm(dh)
@@ -554,7 +512,7 @@ def mere_klonov(Pc, B, delta_izh=None):
     def izracun(ix):
         a, b = Dh[ix], Dc[ix]
         E = np.sqrt(((a - b) ** 2).sum() / (b ** 2).sum())
-        if delta_izh is not None:      # izhodišče napove vsem klonom isti premik: specifičnost ni definirana
+        if delta_izh is not None:
             return E, np.nan
         ac, bc = a - a.mean(0), b - b.mean(0)
         den = np.sqrt((ac ** 2).sum() * (bc ** 2).sum())
@@ -581,7 +539,6 @@ def sodba(razlike_semen, sp, zg):
     return 'ni_razlike'
 
 
-# --- glavni program ---------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--podatki', required=True)
@@ -609,7 +566,6 @@ def main():
     zagoni = [z for z in zagoni if os.path.exists(os.path.join(z[3], 'model.pth'))]
     log('Zagonov z model.pth:', len(zagoni))
 
-    # ali znamo ponoviti paket learn_emb (preverba na zagonih s shranjenim paketom)
     ponovitve = []
     for p, v, s, pot in zagoni:
         f = os.path.join(pot, 'preds.npz')
@@ -640,7 +596,6 @@ def main():
             'norma_delta': {k: float(np.linalg.norm(v)) for k, v in B['delta'].items()},
             'ucni_bolniki': B['ucni_bolniki']}
 
-        # izhodišči
         for ime in B['kontrasti']:
             dl, dlb = B['delta'][ime], B['delta_b'][ime]
             for izh, dh in (('brez_spremembe', np.zeros_like(dl)), ('povprecni_premik', B['delta_ucni'][ime])):
@@ -669,7 +624,6 @@ def main():
                                               napoved=float(B['delta_ucni'][ime] @ P['komponente'][:, j]),
                                               resnica=float(B['delta'][ime] @ P['komponente'][:, j])))
 
-        # zagoni (najprej tisti s preds.npz)
         for _, v, s, pot in sorted(zp, key=lambda z: not os.path.exists(os.path.join(z[3], 'preds.npz'))):
             try:
                 R = oceni_zagon(pot, P, B, s, nast, ponovitev_ok, auc_logi.get((v, p, s)))
@@ -711,7 +665,6 @@ def main():
                                      cd8_napaka=abs(d['cd8_napoved'] - B['sestava']['cd8_resnica']), **d))
             del R
 
-    # primerjave: vsaka različica proti referenci (po semenih in povprečje semen) in proti izhodišču
     vrst_prim, merila = [], {}
     druge = [v for v in a.razlicice if v != REFERENCA]
     kljuci = sorted({(k[0], k[3], k[4]) for k in tocke if k[3] != 'izhodisce'})
@@ -755,7 +708,6 @@ def main():
                                           b=REFERENCA, seme=s, razlika=d, sp=interval(db)[0], zg=interval(db)[1],
                                           delez_boot_pod_0=float(np.mean(db < 0))))
 
-    # sodbe po merilu: pomaga / škodi / razlika ni dokazana (za vsak kontrast in način; glavni je kri_po, kontrafaktno)
     sodbe = {}
     for (va, ime, nacin), pb in sorted(merila.items()):
         s = [x['sodba'] for x in pb.values()]
@@ -772,7 +724,6 @@ def main():
                                            if (p, v, s, n, k) in tocke]))
         for p, v, n, k in sorted({(k[0], k[1], k[3], k[4]) for k in tocke})}
 
-    # zapis
     def zapisi(ime, vrstice):
         if vrstice:
             pd.DataFrame(vrstice).to_csv(os.path.join(izhod, ime), index=False, float_format='%.6g')

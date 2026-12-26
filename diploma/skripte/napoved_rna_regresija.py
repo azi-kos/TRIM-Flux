@@ -1,23 +1,9 @@
-"""Raven klonov: izhodišče »regresija k povprečju« in razstavitev specifičnosti različic TRIM.
+"""Raven klonov: izhodišče »regresija k povprečju« in razstavitev specifičnosti zagonov TRIM.
 
-Dopolnilo k napoved_rna.py (korak 2, veja GEM). Pri P23 ima veja GEM pozitivno specifičnost na ravni klonov
-(kosinus odklonov klonov od povprečnega premika), rna_tcr pa negativno. Skripta preveri, ali je to več kot
-regresija k povprečju: kloni z netipičnimi celicami BB (pogosto ena sama celica) se po zdravljenju v povprečju
-vrnejo proti povprečju bolnika že zaradi šuma vzorčenja.
+Izhodišče: Δ̂_c = δ_učni + a · (μ_BB − x̄_BB,c), uporablja samo kri pred zdravljenjem izpuščenega bolnika.
 
-Izhodišče (uporablja samo vhod BB izpuščenega bolnika in učne bolnike):
-    Δ̂_c = δ_učni + a · (μ_BB − x̄_BB,c)
-δ_učni je povprečni premik kri pred → po učnih bolnikov (kot izhodišče »povprečni premik«), μ_BB povprečje vseh
-celic BB bolnika, x̄_BB,c povprečje celic BB klona. Specifičnost izhodišča je neodvisna od a > 0, E_klon ni.
-
-Za vsak zagon iz napovedi/*.npz (izhod napoved_rna.py) izračuna še:
-  - kosinus med odkloni klonov zagona in smerjo regresije (μ_BB − x̄_BB,c), oba centrirana po klonih,
-  - specifičnost ostanka: odklonom odšteje komponento v smeri regresije (en skupni koeficient β po najmanjših
-    kvadratih) in izračuna kosinus ostanka z resničnimi odkloni.
-Intervali so 95-% bootstrap po klonih z istimi ponovitvami kot v napoved_rna.py.
-
-Zagon (Colab, v isti mapi kot napoved_rna.py, po njegovem zagonu):
-  python napoved_rna_regresija.py --podatki /content/gem/podatki --napovedi <izhod>/napovedi --izhod regresija.json
+Zagon (po napoved_rna.py):
+  python napoved_rna_regresija.py --podatki <mapa> --napovedi <izhod>/napovedi --izhod regresija.json
 """
 import argparse
 import json
@@ -28,7 +14,7 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import napoved_rna as nr  # noqa: E402
+import napoved_rna as nr
 
 
 def centriraj(x):
@@ -94,7 +80,7 @@ def main():
                 continue
             z = np.load(f)
             assert (z['celice_bb'] == B['ho'][bb]).all(), 'vrstni red celic BB se ne ujema'
-            dif = z['pov'][1].astype(np.float64) - z['pov'][0]     # kri pred → po (kvadranta 0 → 1)
+            dif = z['pov'][1].astype(np.float64) - z['pov'][0]
             Pc = np.zeros((C, dif.shape[1]))
             np.add.at(Pc, inv[bb], dif)
             (E, sp), bt = nr.mere_klonov(Pc, B)

@@ -1,26 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-Enotno belezenje eksperimentov TRIM-Flux -> en JSON na zagon (na Drive).
+"""Zapis rezultata zagona (AUC, oznake, ocene, pragovi) v JSON, ena datoteka na zagon.
 
-Uporaba (v eval notebooku, na koncu):
-    from experiment_logger import log_run   # ali prilepi funkcijo v celico
-    log_run(
-        log_dir=os.path.join(data_parent_folder, 'results/logs'),
-        variant='flux_tcr',            # 'rna_tcr' | 'flux_tcr' | 'rna_flux_tcr'
-        heldout_patient=heldout_patient,
-        seed=seed,                     # ce ga imas; sicer None
-        roc_auc=roc_auc,
-        x=x, y=y,                      # resnica (0/1) in napoved (zvezna)
-        thresholds=threshold_reports,  # dict {ime: pred_array} ali None -> sam izracuna
-        baseline_results=baseline_results if 'baseline_results' in dir() else None,
-        config=config if 'config' in dir() else None,     # hiperparametri iz treninga
-        thresh_fitted=thresh_fitted if 'thresh_fitted' in dir() else None,
-        extra={'n_train_cells': int(mask_train.sum()) if 'mask_train' in dir() else None},
-        timestamp=RUN_TS,              # PODAJ iz notebooka! (time.strftime), glej opombo spodaj
-    )
-
-OPOMBA o timestampu: podaj ga iz notebooka (npr. RUN_TS = time.strftime('%Y%m%d-%H%M%S')),
-NE znotraj te funkcije z Date.now ipd. Tako je ime datoteke stabilno in znano ze pred klicem.
+    log_run(log_dir, variant, heldout_patient, seed, roc_auc, x, y, ..., timestamp=RUN_TS)
 """
 import os
 import json
@@ -28,7 +9,7 @@ import numpy as np
 
 
 def _confusion_at(x, y, thresh):
-    """Vrne confusion + metrike pri danem pragu (brez sklearn odvisnosti — cist numpy)."""
+    """Matrika zmot in metrike pri danem pragu."""
     pred = (y >= thresh).astype(int) if thresh > 0 else (y > 0).astype(int)
     x = np.asarray(x).astype(int)
     tp = int(((pred == 1) & (x == 1)).sum())
@@ -54,7 +35,7 @@ def _confusion_at(x, y, thresh):
 
 
 def _to_jsonable(o):
-    """Rekurzivno pretvori numpy tipe v cist python (JSON ne pozna np.int64/float32)."""
+    """Pretvori tipe numpy v navadne tipe za JSON."""
     if isinstance(o, dict):
         return {str(k): _to_jsonable(v) for k, v in o.items()}
     if isinstance(o, (list, tuple)):
@@ -73,23 +54,18 @@ def _to_jsonable(o):
 def log_run(log_dir, variant, heldout_patient, roc_auc, x, y,
             timestamp, seed=None, baseline_results=None, config=None,
             thresh_fitted=None, extra=None):
-    """
-    Zabelezi en zagon kot JSON. Vrne pot do shranjene datoteke.
-    Robustno: napaka pri enem polju ne sme ubiti eksperimenta -> sglobal try/except.
-    """
+    """Zapiše en zagon kot JSON in vrne pot do datoteke."""
     try:
         os.makedirs(log_dir, exist_ok=True)
         x = np.asarray(x)
         y = np.asarray(y)
         pid = heldout_patient[0] if isinstance(heldout_patient, (list, tuple)) else int(heldout_patient)
 
-        # --- pragovi: y>0, Youden, enaka bazna stopnja ---
         thresholds = {}
         n_pos = int((x == 1).sum())
         both_classes = 0 < n_pos < len(x)
         if both_classes:
             thresholds['y>0'] = _confusion_at(x, y, 0.0)
-            # Youden (max TPR-FPR) — sam izracuna prag brez sklearn
             order = np.argsort(-y)
             xs = x[order]
             P, N = n_pos, len(x) - n_pos
@@ -105,7 +81,7 @@ def log_run(log_dir, variant, heldout_patient, roc_auc, x, y,
             thresholds['base_rate'] = _confusion_at(x, y, max(q_thresh, 1e-9))
 
         record = {
-            'variant': variant,                       # rna_tcr | flux_tcr | rna_flux_tcr
+            'variant': variant,
             'heldout_patient': pid,
             'seed': seed,
             'timestamp': timestamp,
@@ -119,7 +95,6 @@ def log_run(log_dir, variant, heldout_patient, roc_auc, x, y,
             'thresh_fitted': float(thresh_fitted) if thresh_fitted is not None else None,
             'config': _to_jsonable(config) if config else None,
             'extra': _to_jsonable(extra) if extra else None,
-            # surova x (resnica 0/1) + y (napoved) za POOLED ROC cez vec zagonov/pacientov
             'x_true': [int(v) for v in x.tolist()],
             'y_score': [float(v) for v in y.tolist()],
         }
@@ -133,13 +108,13 @@ def log_run(log_dir, variant, heldout_patient, roc_auc, x, y,
         print(f'          variant={variant} P{pid} seed={seed} AUC={record["roc_auc"]}')
         return path
     except Exception as e:
-        # log NE sme ubiti eksperimenta
+        # napaka pri zapisu ne sme ustaviti zagona
         print(f'[log_run] OPOZORILO: belezenje ni uspelo ({e}). Rezultat NI izgubljen, le ni logiran.')
         return None
 
 
 def collect_logs(log_dir):
-    """Zbere vse JSON loge v en pandas DataFrame (za primerjavo cez zagone/paciente/variante)."""
+    """Zbere vse zapise v DataFrame."""
     import pandas as pd
     rows = []
     for fn in sorted(os.listdir(log_dir)):
@@ -164,7 +139,7 @@ def collect_logs(log_dir):
 
 
 def summarize_by_variant(log_dir):
-    """Povzetek: mean +/- std AUC po (variant, patient) cez seede — za Monte Carlo primerjavo."""
+    """Povprečje in sd AUC po različici in bolniku."""
     import pandas as pd
     df = collect_logs(log_dir)
     if df.empty:
@@ -178,12 +153,7 @@ def summarize_by_variant(log_dir):
 
 
 def pooled_roc(log_dir, variant=None, seed=None):
-    """
-    POOLED ROC: zdruzi surove x/y cez VSE zagone (paciente/seede) v en ROC -> ozji CI.
-    Kot original (vse heldout celice v en pool). Vrne dict {variant: (auc, n_cells, n_pos)}.
-    Filtriraj z variant/seed za ozji nabor. Zahteva log-e z 'x_true'/'y_score'
-    (novi log_run jih shrani; stari log-i brez tega se preskocijo z opozorilom).
-    """
+    """Skupna krivulja ROC čez vse zagone."""
     import numpy as np
     from collections import defaultdict
     pools = defaultdict(lambda: {'x': [], 'y': [], 'n_runs': 0})
@@ -226,7 +196,7 @@ def pooled_roc(log_dir, variant=None, seed=None):
         if have_skl:
             fpr, tpr, _ = sklearn.metrics.roc_curve(x, y, pos_label=1)
             auc = float(sklearn.metrics.auc(fpr, tpr))
-        else:  # cist numpy AUC (rank)
+        else:
             order = np.argsort(-y); xs = x[order]
             P, N = n_pos, len(x) - n_pos
             tpr = np.cumsum(xs == 1) / P; fpr = np.cumsum(xs == 0) / N

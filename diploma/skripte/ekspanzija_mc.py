@@ -1,31 +1,11 @@
 #!/usr/bin/env python3
-"""Ponovljena ocena napovedi klonske ekspanzije (our_expansion_prediction iz zvezka 04) za poljubne zagone TRIM.
+"""Ponovljena ocena napovedi klonske ekspanzije (postopek iz zvezka 04) za shranjene zagone TRIM.
 
-Postopek je enak kot v notebooks*/04_expansion_eval*.ipynb in v napoved_rna.py (oceni_zagon):
-  - z celic krvi pred zdravljenjem (BB) izpuščenega bolnika: povprečje mu in logvar vseh vej (recon_*_z iz
-    preds.npz); pri različici tcr je to samo veja TCR;
-  - num_samples = max(1, int(10000 / n_BB)) vzorcev z ~ N(mu, exp(logvar)) za vsako celico, dekodiranih v TCR v
-    pogojih kri pred (BB) in kri po (BA) z vložitvijo izpuščenega bolnika;
-  - psevdokloni v vsakem pogoju s požrešnim združevanjem po razdalji L1 s pragom thresh_fitted / 2;
-  - ocena celice y = povprečna številčnost psevdoklona v BA / v BB, enaka 0, če je ta v BB manjša od 2;
-  - oznaka x = klon ima v krvi po zdravljenju več celic kot pred njim (števila iz df_all_tcrs, vsi bolniki).
-Zvezek 04 to naredi enkrat, zato je AUC posameznega zagona odvisen od naključnih števil (sd okoli 0,01–0,02,
-mc_auc.json v diploma/rezultati/napoved_rna). Tu oceno ponovimo R-krat (privzeto 10). Ponovitev r ima pri vseh
-zagonih istega bolnika ista naključna števila (vzorci z in vrstni red združevanja), zato so primerjave med
-različicami parne. Zvezek računa psevdoklone še za oba pogoja tumorja, ki pa na y ne vplivata.
-
-Za vsak zagon zapiše:
-  ocene/{različica}_P{bolnik}_s{seme}.npz  y (R × n_BB), x, klon, pred (številčnost klona v BB), velikosti
-                                           psevdoklonov v BB in BA, auc po ponovitvah, prag, K
-  logi/{različica}_P{bolnik}_seed{seme}_{čas}.json  zapis v obliki log_run iz zvezka 04 (x_true, y_score) s prvo
-                                           ponovitvijo (ena ocena kot v zvezku), v »extra« vse ponovitve
-in skupni povzetek.csv. Zagon brez preds.npz (P24 rna_tcr seme 2) dobi z iz enkoderjev, vložitve pogojev iz
-ponovljenega paketa learn_emb in prag iz umeri_prag (vse kot v napoved_rna.py), za kar potrebuje še
-data_rna_pca.pkl in tcr_ae/step_50100/data_tcr.pkl.
+Zvezek 04 oceno izračuna enkrat, tu jo ponovimo R-krat (privzeto 10). Ponovitev ima pri vseh zagonih istega
+bolnika ista naključna števila, zato so primerjave med različicami parne.
 
 Zagon:
-  python ekspanzija_mc.py --podatki /content/podatki --zagoni /content/zagoni /content/tcr/runs \
-      --razlicice rna_tcr rna_flux_tcr flux_tcr tcr --izhod /content/tcr/ocena
+  python ekspanzija_mc.py --podatki <mapa s pickli> --zagoni <runs> --razlicice rna_tcr rna_flux_tcr flux_tcr tcr --izhod <mapa>
 """
 import argparse
 import glob
@@ -43,7 +23,7 @@ from sklearn.metrics import roc_auc_score
 
 SKRIPTE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SKRIPTE)
-import napoved_rna as nr  # noqa: E402  (model TRIM za poljubne veje, dekodiranje, umeri_prag)
+import napoved_rna as nr
 
 N_TOCK = 10000
 PONOVITVE = 10
@@ -162,8 +142,7 @@ def oceni(G, Z, prag, oznake_ho, stevila, p, ponovitve, naprava, n_tock=N_TOCK):
 
 
 def povprecje_rangov(Y):
-    """Ocena zagona čez ponovitve: povprečje rangov y (AUC je odvisen le od vrstnega reda; povprečje surovih y
-    bi določale redke zelo velike vrednosti razmerja BA/BB)."""
+    """Ocena zagona čez ponovitve: povprečje rangov y."""
     return np.mean([rankdata(v) for v in np.atleast_2d(Y)], 0)
 
 

@@ -1,14 +1,6 @@
-"""Slika 6: ekspanzija glede na velikost klona pred zdravljenjem in globino vzorčenja.
+"""Ekspanzija glede na številčnost klona pred zdravljenjem in globino vzorčenja (diploma/slike/velikost_klona.png).
 
-Bere izhode zvezka colab_preverba_klonov.ipynb v diploma/rezultati/preverba_klonov/:
-    velikosti_klonov.csv      delež ekspandiranih klonov po velikosti klona v krvi pred zdravljenjem (bolnika 23, 24)
-    globina_po_bolnikih.csv   delež ekspandiranih celic in razmerje števila celic krvi po/pred zdravljenju (vsi bolniki)
-
-Zagon iz korena repozitorija:
-    python diploma/skripte/slika_velikost_klona.py
-
-Izhod:
-    diploma/slike/velikost_klona.png
+Bere diploma/rezultati/preverba_klonov/ (izhod colab_preverba_klonov.ipynb).
 """
 from __future__ import annotations
 

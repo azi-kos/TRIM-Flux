@@ -1,25 +1,10 @@
 #!/usr/bin/env python3
-"""Primerjava različice TRIM samo s TCR z ostalimi različicami in s številčnostjo klona (ablacija, 7. 12. 2026).
+"""Primerjava različice samo s TCR z ostalimi različicami in s številčnostjo klona.
 
-Bere ocene iz ekspanzija_mc.py (ocene/*.npz: y za vsako ponovitev, oznaka x, klon, številčnost klona v krvi pred
-zdravljenjem) in izvirne zapise zagonov (results/logs, ena ocena na zagon iz zvezka 04). Za bolnika 23 in 24:
-
-  1. zagoni: AUC na celicah (povprečje in sd čez ponovitve ocene), AUC povprečja rangov čez ponovitve, AUC znotraj
-     klonov z eno celico pred zdravljenjem (pred = 1), na ravni klonov, delež celic z y > 0 in AUC iz izvirnega
-     zapisa;
-  2. celice, kloni z eno celico in raven klonov: AUC številčnosti klona (krv_pred), ansamblov (povprečje rangov čez
-     semena, vsak zagon s povprečjem rangov čez ponovitve) in posameznih zagonov z intervali (celice: bootstrap po
-     klonih; raven klonov: DeLong, kloni so neodvisni);
-  3. parne primerjave ansamblov s številčnostjo klona in z različico tcr (bootstrap po klonih, na ravni klonov DeLong);
-  4. leks[...]: celice razvrstimo po številčnosti klona, vezi razbije ocena TRIM (ali ocena pove kaj o klonih enake
-     številčnosti);
-  5. mehanizem: delež celic z y > 0 po številčnosti klona in Spearmanova korelacija ocene s številčnostjo klona.
-
-Statistične funkcije so iz colab_preverba_klonov.ipynb (AUC z rangi, hitri DeLong, bootstrap po klonih z istimi
-izbirami klonov za vse ocene, zato so razlike parne).
+Bere izhode ekspanzija_mc.py; AUC na celicah, na klonih z eno celico in na ravni klonov.
 
 Zagon:
-  python primerjava_tcr.py --ocene <izhod ekspanzija_mc> [<še ena mapa> ...] --logi results/logs --izhod <mapa>
+  python primerjava_tcr.py --ocene <izhod ekspanzija_mc> --logi results/logs --izhod <mapa>
 """
 import argparse
 import glob
@@ -40,7 +25,6 @@ IMENA = {'rna_tcr': 'RNA + TCR', 'rna_flux_tcr': 'RNA + fluksi + TCR', 'rna_gem_
 VELIKOSTI = [(1, 1, '1'), (2, 2, '2'), (3, 5, '3-5'), (6, 10, '6-10'), (11, np.inf, '>10')]
 
 
-# --- statistika (kot v colab_preverba_klonov.ipynb) -------------------------------------------------------------
 def auc_stolpci(x, M):
     x = np.asarray(x, bool)
     M = np.asarray(M, float).reshape(len(x), -1)
@@ -123,7 +107,6 @@ def primerjava(bolnik, raven, skupina, ime_a, ime_b, i, j, auc, S, B):
             'boot_p': pb}
 
 
-# --- branje ----------------------------------------------------------------------------------------------------
 def beri_ocene(mape):
     """ocene/{razl}_P{p}_s{s}.npz iz ene ali več map; pri podvojenem zagonu velja zadnja mapa."""
     zag = {}
@@ -147,14 +130,13 @@ def beri_loge(mapa):
             continue
         k = (r['variant'], int(r['heldout_patient']), int(r['seed']))
         zapisi.setdefault(k, []).append((str(r.get('timestamp', '')), r))
-    return {k: sorted(v, key=lambda t: t[0])[0][1] for k, v in zapisi.items()}   # prvi po času, kot preverba
+    return {k: sorted(v, key=lambda t: t[0])[0][1] for k, v in zapisi.items()}
 
 
 def razvrsti(razlicice):
     return sorted(razlicice, key=lambda r: (VRSTNI_RED.index(r) if r in VRSTNI_RED else 99, r))
 
 
-# --- analiza enega bolnika -------------------------------------------------------------------------------------
 def analiza(p, zag, logi):
     kljuci = sorted(k for k in zag if k[1] == p)
     razl = razvrsti({k[0] for k in kljuci})
@@ -213,7 +195,6 @@ def analiza(p, zag, logi):
     I = {ime: i for i, ime in enumerate(imena)}
     M = np.column_stack([ocene[i] for i in imena])
 
-    # celice (vse)
     vr, auc, S, B = tabela(p, 'celice', 'vse', x, M, imena, klon)
     v_auc += vr
     for a in [i for i in imena if i != 'krv_pred']:
@@ -223,7 +204,6 @@ def analiza(p, zag, logi):
             if a != 'tcr:ansambel':
                 v_prim.append(primerjava(p, 'celice', 'vse', a, 'tcr:ansambel', I[a], I['tcr:ansambel'], auc, S, B))
 
-    # kloni z eno celico pred zdravljenjem (celica = klon) in kloni z vsaj dvema celicama
     brez_leks = [i for i in imena if not i.startswith('leks[')]
     Mb = np.column_stack([ocene[i] for i in brez_leks])
     Ib = {ime: i for i, ime in enumerate(brez_leks)}
@@ -239,7 +219,6 @@ def analiza(p, zag, logi):
             for a in [i for i in brez_leks if i.endswith(':ansambel')]:
                 v_prim.append(primerjava(p, 'celice', sk, a, 'krv_pred', Ib[a], Ib['krv_pred'], auc_s, S_s, B_s))
 
-    # raven klonov
     Mk = np.column_stack([np.bincount(inv, weights=M[:, i]) / np.bincount(inv) for i in range(M.shape[1])])
     vr, auc_k, S_k, _ = tabela(p, 'kloni', 'vse', xk, Mk, imena, uk, z_bootom=False)
     v_auc += vr

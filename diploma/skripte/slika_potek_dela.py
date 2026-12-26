@@ -1,11 +1,4 @@
-"""Slika 3: shema poteka dela od surovih podatkov do vrednotenja napovedi.
-
-Zagon iz korena repozitorija:
-    python diploma/skripte/slika_potek_dela.py
-
-Izhod:
-    diploma/slike/potek_dela.png
-"""
+"""Shema poteka dela od surovih podatkov do vrednotenja (diploma/slike/potek_dela.png)."""
 from __future__ import annotations
 
 import os
@@ -27,7 +20,7 @@ def main():
                          'font.sans-serif': ['Liberation Sans', 'Arial', 'DejaVu Sans'],
                          'font.size': 8, 'savefig.dpi': 300})
 
-    s, v = 16.0, 8.2                       # cm
+    s, v = 16.0, 8.2
     fig = plt.figure(figsize=(s / 2.54, v / 2.54))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, s); ax.set_ylim(0, v); ax.axis('off')
@@ -44,14 +37,12 @@ def main():
                                      color=ROB, shrinkA=0, shrinkB=0))
 
     sredina = s / 2
-    # 1 podatki in 2 kontrola kakovosti v isti vrsti
     y1, h1 = 6.3, 1.8
     okvir(0.2, y1, 7.3, h1, 'Podatki GSE200996 (3.1)',
           '28 bolnikov s HNSCC: štetja RNA,\nkontigi TCR in metapodatki celic T,\nkri in tumor, pred in po zdravljenju')
     puscica(7.5, y1 + h1 / 2, 8.5, y1 + h1 / 2)
     okvir(8.5, y1, 7.3, h1, 'Kontrola kakovosti (3.2)',
           '≥ 200 izraženih genov, celice iz metapodatkov,\n< 20 % mitohondrijskih štetij, veriga β s CDR3\n→ 69 930 celic')
-    # 3 tri veje
     y3, h3, w3 = 3.9, 1.85, 5.0
     xs = [0.2, 5.5, 10.8]
     for x in xs:
@@ -64,7 +55,6 @@ def main():
     okvir(xs[2], y3, w3, h3, 'Metabolni fluksi (3.4)',
           'surova štetja 658 genov\n↓\nscFEA: 168 modulov (enačba 4)',
           MODALITETE['fluksi'])
-    # 4 TRIM
     y4, h4 = 1.9, 1.45
     for x in xs:
         puscica(x + w3 / 2, y3, sredina + (x + w3 / 2 - sredina) * 0.55, y4 + h4)
@@ -72,7 +62,6 @@ def main():
           'tri različice: RNA + TCR, fluksi + TCR, RNA + fluksi + TCR; izpusti enega bolnika (23 in 24); semena 0, 1, 2\n'
           'generiranje celic v štirih kvadrantih → psevdokloni (prag τ) → ocena $y_i$ (enačba 6)')
     puscica(sredina, y4, sredina, 1.5)
-    # 5 vrednotenje
     okvir(0.2, 0.05, 15.6, 1.45, 'Vrednotenje (3.8 in 3.9)',
           'AUC z intervali bootstrap po klonih na celicah iz krvi pred zdravljenjem;\n'
           'primerjava z izhodiščnimi klasifikatorji (kNN, NN) in z velikostjo klona')

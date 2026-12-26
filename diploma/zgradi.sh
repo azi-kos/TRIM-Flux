@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Zgradi diploma/izhod/diploma.docx iz poglavij v Markdownu.
-# Uporaba (iz korena repozitorija ali iz mape diploma):  bash diploma/zgradi.sh
-# Oblika sledi Vzorcu UL FKKT 2026 (predloga/naredi_referenco.py); naslovnici, izjavo o avtorstvu,
-# lihe strani za vsako poglavje in številčenje strani od Uvoda doda predloga/razdelki.py.
+# Zgradi diploma/izhod/diploma.docx iz poglavij. Uporaba: bash diploma/zgradi.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 REF="${REF:-predloga/fkkt_referenca.docx}"

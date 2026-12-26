@@ -1,27 +1,8 @@
-"""Intervali zaupanja po klonih za vse zagone modela TRIM in primerjava na celicah izhodiščnih klasifikatorjev.
-
-Celice istega klona imajo isto oznako ekspanzije in podobne ocene, zato DeLongovi intervali na celicah
-negotovost podcenijo. Skripta za vsak zagon izračuna 95-% interval bootstrap po klonih (2000 ponovitev,
-v vsaki s ponavljanjem izberemo klone in vzamemo vse njihove celice) ter parne primerjave
-(različici pri istem semenu, semeni pri isti različici) z istim bootstrapom.
-
-Izhodiščna klasifikatorja sta bila testirana samo na celicah izpuščenega bolnika iz krvi pred zdravljenjem,
-katerih zaporedja CDR3β ni med celicami iz krvi ostalih bolnikov (notebooks/04_expansion_eval.ipynb,
-baseline_expansion_prediction_single). Skripta zato AUC modela TRIM izračuna tudi na tej podmnožici,
-da ga lahko primerjamo z izhodiščnima klasifikatorjema na istih celicah.
-
-Potrebuje data_labels.pkl in df_all_tcrs.pkl (Drive: MyDrive/Diploma/data/processed; za branje pip install pyarrow)
-in zapise zagonov v results/logs.
+"""Intervali zaupanja z bootstrapom po klonih za vse zagone TRIM in AUC na celicah izhodiščnih klasifikatorjev.
 
 Zagon iz korena repozitorija:
     PREVERBA_PROC=<mapa s pickli> python diploma/skripte/intervali_po_klonih.py
-
-Izhodi (diploma/rezultati/intervali_po_klonih/):
-    zagoni.csv            AUC vsakega zagona z intervaloma DeLong in bootstrap po klonih, na vseh celicah
-                          in na celicah izhodiščnih klasifikatorjev, ter najboljši izhodiščni klasifikator
-    razlicice.csv         ΔAUC različic do RNA + TCR pri istem bolniku in semenu (parni bootstrap po klonih)
-    semena.csv            ΔAUC med semeni iste različice (parni bootstrap po klonih)
-    povzetek.json         številke za besedilo
+Izhodi so v diploma/rezultati/intervali_po_klonih/.
 """
 from __future__ import annotations
 
@@ -158,7 +139,6 @@ def main():
                           'nad_izhodiscem_boot': bool(bl > izh) if r else None,
                           'nad_izhodiscem_nove_boot': bool(nl > izh) if r else None})
         I = {ime: i for i, ime in enumerate(imena)}
-        # različice do RNA + TCR pri istem semenu
         for seme in (0, 1, 2):
             a = I.get(f'rna_tcr:s{seme}')
             if a is None:
@@ -172,7 +152,6 @@ def main():
                 v_razl.append({'bolnik': pid, 'seme': seme, 'razlicica': razl, 'delta_auc': auc[b] - auc[a],
                                'boot_sp': dl, 'boot_zg': dh, 'boot_p': p_boot(d),
                                'delong_p': 2 * norm.sf(abs((auc[b] - auc[a]) / np.sqrt(var)))})
-        # semena iste različice (in ponovljeni zagon)
         for razl in RAZLICICE:
             k = [ime for ime in imena if ime.startswith(razl + ':') and not ime.endswith('ponovitev')]
             pari = list(combinations(k, 2))

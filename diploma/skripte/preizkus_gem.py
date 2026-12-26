@@ -1,35 +1,12 @@
 #!/usr/bin/env python3
-"""Hitri preizkus vhoda Human-GEM za TRIM na klonih z eno celico (CPU, brez modela TRIM).
+"""Hitri preizkus metabolnih značilk (Human-GEM) na klonih z eno celico, brez modela TRIM.
 
-Vprašanje: ali metabolne značilke, izpeljane iz Human-GEM in izražanja, napovedo ekspanzijo klona bolje kot
-vsi geni, naključni nabori genov in stanja celic T. Oznaka in izbor celic sta ista kot v
-colab_preizkus_genov.ipynb: celice krvi pred zdravljenjem pri bolnikih, ki imajo tudi kri po zdravljenju,
-ekspanzija = klon ima v krvi po zdravljenju več celic kot pred njim, ocenjujemo samo klone z eno celico
-(velikost klona je pri vseh enaka, zato ne more pojasniti napovedi).
-
-Nabori značilk (vsak nabor z več kot 30 stolpci skrčimo na 30 glavnih komponent; PCA ne vidi oznak):
-  geni         vsi zaznani, metabolni (vsi geni Human-GEM 2.1.1), ostali, 10 naključnih naborov z ujemajočim izražanjem
-  gem_*        Human-GEM, splošni: ocene reakcij RAS (pravilo GPR: OR = vsota, AND = povprečje) in ocene podsistemov
-  gem_*_T      isto, omejeno na reakcije, ki v naših celicah T obstajajo (približek csGEM: vsi geni pravila
-               zaznani v vsaj PRAG_T celic CD4 ali CD8); gem_podsistemi_T_glajeno z glajenjem po sosedih
-  gem_*_nakljucni_r   kontrola strukture: ista pravila GPR, geni Human-GEM zamenjani z naključnimi nemetabolnimi
-               geni podobnega izražanja
-  stanja       CellTypist (Immune_All_Low, odločitvene vrednosti) in ocene programov genov (UCell, kanonični označevalci)
-  ostalo       vhod RNA modela TRIM (data_rna_pca.pkl), fluksi scFEA (povprečje treh zagonov), TCR, CD4/CD8, kakovost
-  kombinacije  stanja+gem_podsistemi_T, vsi_geni+gem_podsistemi_T, vsi_geni+stanja
-
-Ocena: logistična regresija, za vsakega bolnika naučena na ostalih bolnikih (LOPO). AUC štejemo samo v parih
-celic istega bolnika in pare seštejemo čez bolnike; interval je bootstrap po bolnikih.
-
-Poleg preizkusa skripta shrani ocene podsistemov za vse celice (splošne in za celice T), da se lahko, če preizkus
-pokaže signal, uporabijo kot tretja veja TRIM namesto flux_runs/data_flux_seed*.pkl (oblika celice × podsistemi).
+Logistična regresija z izpuščanjem po enega bolnika za več naborov značilk: vsi geni, naključni in metabolni
+geni, RAS in podsistemi Human-GEM, stanja celic T, vhod TRIM, fluksi scFEA in TCR. Shrani tudi podsisteme
+za vse celice (vhod veje GEM v trim_gem.py).
 
 Zagon:
-  python preizkus_gem.py --podatki /content/data/processed --izhod /content/izhod
-Mapa --podatki ima enako zgradbo kot Diploma/data/processed na Drive: data_labels.pkl, df_all_tcrs.pkl,
-data_rna_counts.pkl, gene_names.pkl, neobvezno data_rna_pca.pkl, tcr_ae/step_50100/data_tcr.pkl in
-flux_runs/data_flux_seed{0,1,2}.pkl. Manjkajoče neobvezne datoteke skripta preskoči in to izpiše.
-Obstoječih datotek ne spreminja, vse zapiše v novo mapo <izhod>/<čas>/.
+  python preizkus_gem.py --podatki <mapa s pickli> --izhod <mapa>
 """
 import argparse
 import hashlib
@@ -56,32 +33,30 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
-# --- nastavitve -------------------------------------------------------------------------------------------------
 HUMANGEM_VERZIJA = 'v2.1.1'
 HUMANGEM_URL = f'https://raw.githubusercontent.com/SysBioChalmers/Human-GEM/{HUMANGEM_VERZIJA}/model/'
-HUMANGEM_SHA256 = {   # preverjeno 2026-11-28 na oznaki v2.1.1
+HUMANGEM_SHA256 = {
     'Human-GEM.yml': 'daee00ca38930ffbfd2739b6c3be5e58dde4c11dd36b192b0b30ff7ee2c5a904',
     'genes.tsv': '3d56ce634b26f7d327702e0bee2b309533e9e4b75435b9d2b063af8238ccf0e4',
 }
-# podsistemi brez metabolne vsebine (transport, izmenjava, umetne reakcije, ...)
 NEMETABOLNI_PODSISTEMI = {'Transport reactions', 'Exchange/demand reactions', 'Artificial reactions',
                           'Pool reactions', 'Miscellaneous', 'Isolated'}
 
-K_PCA = 30                # glavnih komponent na nabor
-N_NAKLJUCNIH = 10         # naključni nabori genov in naključne zamenjave genov v pravilih GPR
+K_PCA = 30
+N_NAKLJUCNIH = 10
 MIN_CELIC_GEN = 10        # gen mora biti zaznan v vsaj toliko izbranih celicah
 MIN_DELEZ_PRAVILO = 0.01  # pravilo GPR obdržimo, če je RAS neničeln v vsaj 1 % izbranih celic
 MIN_PRAVIL_POT = 3        # podsistem obdržimo, če ima vsaj 3 različna obdržana pravila
 PRAG_T = 0.01             # gen je v celicah T prisoten, če je zaznan v vsaj 1 % celic CD4 ali CD8 (vse celice)
 K_SOSEDOV = 20            # glajenje: povprečje celice in 19 najbližjih sosedov istega bolnika (PCA vseh genov)
-UCELL_MAXRANK = 1500      # privzeta vrednost UCell
+UCELL_MAXRANK = 1500
 CELLTYPIST_MODEL = 'Immune_All_Low.pkl'
-KOS_CELIC = 20000         # velikost kosa pri izračunu za vse celice
+KOS_CELIC = 20000
 C_LOGREG = 0.1
 N_BOOT = 2000
 SEME = 0
 
-# Programi genov: kanonični označevalci stanj celic T (niso izpeljani iz naših podatkov ali oznak ekspanzije).
+# programi genov: kanonični označevalci stanj celic T
 PROGRAMI = {
     'naivne_cm': ['CCR7', 'SELL', 'LEF1', 'TCF7', 'IL7R'],
     'citotoksicnost': ['GZMA', 'GZMB', 'GZMH', 'GZMK', 'PRF1', 'NKG7', 'GNLY', 'CST7', 'CTSW'],
@@ -108,12 +83,11 @@ def beri_pkl(pot):
         return pickle.load(f)
 
 
-# --- Human-GEM --------------------------------------------------------------------------------------------------
 def prenesi(url, poskusi=4):
     for i in range(poskusi):
         try:
             return urllib.request.urlopen(url, timeout=300).read()
-        except Exception as napaka:  # omrežje: poskusi znova
+        except Exception as napaka:
             if i == poskusi - 1:
                 raise
             log(f'prenos {url} ni uspel ({napaka}), poskusim znova')
@@ -229,7 +203,7 @@ class GEM:
     def __init__(self, reakcije, geni_tsv, geni):
         indeks = {g: i for i, g in enumerate(geni)}
         prim = set(geni_tsv['geneSymbols'].dropna())
-        self.gen_stolpec = {}   # ENSG -> stolpec v naših podatkih
+        self.gen_stolpec = {}
         for ens, sim, sin in zip(geni_tsv['genes'], geni_tsv['geneSymbols'], geni_tsv['geneAliases']):
             if isinstance(sim, str) and sim in indeks:
                 self.gen_stolpec[ens] = indeks[sim]
@@ -258,7 +232,7 @@ class GEM:
         self.poti = {p: sorted(k) for p, k in sorted(poti.items())}
         geni_pravil = set().union(*(geni_drevesa(d) for d in self.drevesa))
         self.n_geni_pravil = len(geni_pravil)
-        self.ens = sorted(g for g in geni_pravil if g in self.gen_stolpec)   # leve stolpce E
+        self.ens = sorted(g for g in geni_pravil if g in self.gen_stolpec)
         self.st = {g: j for j, g in enumerate(self.ens)}
         self.stolpci = np.array([self.gen_stolpec[g] for g in self.ens], dtype=int)
 
@@ -307,13 +281,8 @@ def filtriraj_pravila(R, ok, dodatno=None):
     return ohrani if dodatno is None else ohrani & dodatno
 
 
-# --- PCA --------------------------------------------------------------------------------------------------------
 def pca_redko(Xs, k=K_PCA):
-    """PCA na z-vrednostih genov (omejenih na +10), brez zgoščevanja: enako kot standardizacija + clip + PCA.
-
-    Za nenegativne podatke je z = (x - mu)/sd; zgornja meja 10 ustreza x/sd <= 10 + mu/sd, kar velja le za
-    neničelne vrednosti, zato matrika ostane redka. Centriranje je implicitno v linearnem operatorju.
-    """
+    """PCA na z-vrednostih genov (omejenih na 10), brez zgoščevanja redke matrike."""
     Xs = sparse.csr_matrix(Xs, dtype=np.float32)
     n, g = Xs.shape
     mu = np.asarray(Xs.mean(0), dtype=np.float64).ravel()
@@ -349,7 +318,6 @@ def pca_gosto(Z, k=K_PCA):
     return PCA(n_components=k, svd_solver='randomized', random_state=SEME).fit_transform(Z).astype(np.float32)
 
 
-# --- stanja celic T ---------------------------------------------------------------------------------------------
 def ucell(Xn, programi, geni, max_rank=UCELL_MAXRANK, kos=5000):
     """Ocene UCell: rang genov v celici (padajoče, vezi povprečno), rang nad max_rank šteje kot max_rank + 1."""
     indeks = {g: i for i, g in enumerate(geni)}
@@ -366,7 +334,7 @@ def ucell(Xn, programi, geni, max_rank=UCELL_MAXRANK, kos=5000):
     for z in range(0, Xn.shape[0], kos):
         B = Xn[z:z + kos].tocsr()
         vr = np.repeat(np.arange(B.shape[0]), np.diff(B.indptr))
-        red = np.lexsort((-B.data, vr))       # po vrsticah, znotraj vrstice padajoče
+        red = np.lexsort((-B.data, vr))
         r_s, v_s, c_s = vr[red], B.data[red], B.indices[red]
         poz = np.arange(len(v_s)) - B.indptr[r_s] + 1
         nova = np.r_[True, (r_s[1:] != r_s[:-1]) | (v_s[1:] != v_s[:-1])]
@@ -380,7 +348,7 @@ def ucell(Xn, programi, geni, max_rank=UCELL_MAXRANK, kos=5000):
 
 def celltypist_odlocitve(Xn, geni, model_ime, kos=10000):
     try:
-        import celltypist  # noqa: F401
+        import celltypist
     except ImportError:
         log('nameščam celltypist')
         subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'celltypist'], check=True)
@@ -405,7 +373,6 @@ def celltypist_odlocitve(Xn, geni, model_ime, kos=10000):
     return np.vstack(deli), [str(c) for c in model.cell_types], opis
 
 
-# --- glavni potek -----------------------------------------------------------------------------------------------
 def normaliziraj(C):
     """log1p(10 000 · c / N) po celicah; redka matrika float32."""
     C = sparse.csr_matrix(C, dtype=np.float32)
@@ -439,9 +406,8 @@ def main():
     tcr_pkl = os.path.join(P, 'tcr_ae', 'step_50100', 'data_tcr.pkl')
     flux_pkl = [os.path.join(P, 'flux_runs', f'data_flux_seed{s}.pkl') for s in range(3)]
 
-    # 1. izbor celic in oznaka (enako kot colab_preizkus_genov.ipynb)
     lab = beri_pkl(os.path.join(P, 'data_labels.pkl')).reset_index(drop=True)
-    stevila = beri_pkl(os.path.join(P, 'df_all_tcrs.pkl')).fillna(0).values   # kri pred, kri po, tumor pred, tumor po
+    stevila = beri_pkl(os.path.join(P, 'df_all_tcrs.pkl')).fillna(0).values
     kri = lab['Tissue'] == 0
     bolniki_po = set(lab.loc[kri & (lab['Treatment Stage'] == 1), 'Patient'])
     izbor = kri & (lab['Treatment Stage'] == 0) & lab['Patient'].isin(bolniki_po) & (lab['CDR3(Beta1)'] != -1)
@@ -459,7 +425,6 @@ def main():
         f'{sing.sum()}, od tega ekspandiranih {int(celice.loc[sing, "eksp"].sum())} pri '
         f'{int((pregled["eksp"] > 0).sum())} bolnikih')
 
-    # 2. RNA: izbrane celice in zaznavnost genov v vseh celicah CD4 in CD8
     counts = sparse.csr_matrix(beri_pkl(os.path.join(P, 'data_rna_counts.pkl')))
     counts.eliminate_zeros()
     geni = np.array([str(g) for g in beri_pkl(os.path.join(P, 'gene_names.pkl'))])
@@ -474,7 +439,6 @@ def main():
     celice['n_genov'] = np.diff(Xn.indptr)
     log(f'RNA: vse celice {counts.shape}, izbrane {Xn.shape}, {Xn.nnz / Xn.shape[0]:.0f} zaznanih genov na celico')
 
-    # 3. Human-GEM
     meta, reakcije, geni_tsv = nalozi_humangem(args.humangem)
     gem = GEM(reakcije, geni_tsv, geni)
     log(f'Human-GEM {meta.get("version")} ({meta.get("date")}): {gem.n_reakcij} reakcij, {gem.n_geni_gem} genov; '
@@ -507,7 +471,6 @@ def main():
                pd.DataFrame({'podsistem': poti_T, 'n_pravil': npr_T, 'razlicica': 'T'})]
               ).to_csv(os.path.join(out_dir, 'gem_podsistemi.csv'), index=False)
 
-    # 4. podsistemi za vse celice (vhod za tretjo vejo TRIM), dva prehoda po kosih
     if not args.brez_vseh_celic:
         n = counts.shape[0]
         razl = {'splosni': (gem.st, np.flatnonzero(ohrani_s), A_s), 'T': (st_T, np.flatnonzero(ohrani_T), A_T)}
@@ -540,7 +503,6 @@ def main():
         del izhod
     del counts
 
-    # 5. nabori genov (kot colab_preizkus_genov.ipynb, metabolni geni iz Human-GEM 2.1.1)
     znacilke = {}
     zaznan = Xn.getnnz(axis=0) >= MIN_CELIC_GEN
     vsi = np.flatnonzero(zaznan)
@@ -561,16 +523,14 @@ def main():
         znacilke[ime] = pca_redko(Xn[:, st])
     log('PCA naborov genov: ' + ', '.join(f'{k} {len(v)}' for k, v in nabori.items()))
 
-    # 6. značilke Human-GEM
     znacilke['gem_ras'] = pca_gosto(R[:, ohrani_s])
     znacilke['gem_podsistemi'] = pca_gosto(podsistemi(R, ohrani_s, A_s))
     znacilke['gem_ras_T'] = pca_gosto(R_T[:, ohrani_T])
     pod_T = podsistemi(R_T, ohrani_T, A_T)
     znacilke['gem_podsistemi_T'] = pca_gosto(pod_T)
-    znacilke['gem_podsistemi_T_vsi'] = pca_gosto(pod_T, k=pod_T.shape[1])   # brez PCA, vsi podsistemi
+    znacilke['gem_podsistemi_T_vsi'] = pca_gosto(pod_T, k=pod_T.shape[1])
     del R
 
-    # glajenje: povprečje celice in sosedov istega bolnika (vse izbrane celice so kri pred zdravljenjem)
     b_vse = celice['bolnik'].to_numpy()
     vr, st_ = [], []
     for p in np.unique(b_vse):
@@ -611,7 +571,6 @@ def main():
     del E
     log('Značilke Human-GEM izračunane')
 
-    # 7. stanja celic T
     prog, imena_prog = ucell(Xn, PROGRAMI, geni)
     znacilke['programi'] = pca_gosto(prog)
     pd.DataFrame(prog, columns=imena_prog).to_csv(os.path.join(out_dir, 'znacilke', 'programi_ucell.csv.gz'),
@@ -626,11 +585,10 @@ def main():
                                                    index=False, float_format='%.3f')
             naj = pd.Series(np.array(tipi)[odl.argmax(1)]).value_counts()
             log('CellTypist, najpogostejši tipi: ' + ', '.join(f'{k} {v}' for k, v in naj.head(8).items()))
-        except Exception as napaka:   # preizkus naj teče naprej tudi brez CellTypist
+        except Exception as napaka:
             log(f'CellTypist ni uspel: {napaka!r}; nadaljujem brez njega')
     znacilke['stanja'] = np.hstack([znacilke[k] for k in ('celltypist', 'programi') if k in znacilke])
 
-    # 8. obstoječi vhodi
     pot = os.path.join(P, 'data_rna_pca.pkl')
     if os.path.exists(pot):
         znacilke['trim_rna_pca'] = np.asarray(beri_pkl(pot), dtype=np.float32)[idx][:, :K_PCA]
@@ -644,7 +602,6 @@ def main():
     manjka = [k for k in ('trim_rna_pca', 'fluksi', 'tcr') if k not in znacilke]
     log(f'Zagonov scFEA: {len(fluksi)}' + (f'; manjka: {manjka}' if manjka else ''))
 
-    # 9. kombinacije
     for a, c in [('stanja', 'gem_podsistemi_T'), ('vsi_geni', 'gem_podsistemi_T'), ('vsi_geni', 'stanja')]:
         znacilke[f'{a}+{c}'] = np.hstack([znacilke[a], znacilke[c]])
     for ime, Z in znacilke.items():
@@ -654,7 +611,6 @@ def main():
     celice.to_csv(os.path.join(out_dir, 'celice.csv'), index=False)
     log('Značilke: ' + ', '.join(f'{k} {v.shape[1]}' for k, v in znacilke.items()))
 
-    # 10. napoved z izpuščanjem po enega bolnika
     y = celice['eksp'].to_numpy()
     b = b_vse
 
@@ -693,12 +649,12 @@ def main():
     U = np.column_stack([tabele[i]['u'].to_numpy() for i in imena])
     Wp = tabele['vsi_geni']['pari'].to_numpy()
     rng = np.random.default_rng(SEME)
-    C = rng.multinomial(len(Wp), np.full(len(Wp), 1 / len(Wp)), size=N_BOOT)   # bootstrap po bolnikih
+    C = rng.multinomial(len(Wp), np.full(len(Wp), 1 / len(Wp)), size=N_BOOT)
     auc = U.sum(0) / Wp.sum()
     B = (C @ U) / (C @ Wp)[:, None]
     I = {ime: i for i, ime in enumerate(imena)}
 
-    def vrednost(ime):   # *_povp = povprečje naključnih ponovitev
+    def vrednost(ime):
         if ime.endswith('_povp'):
             st = [I[i] for i in imena if re.fullmatch(re.escape(ime[:-5]) + r'_\d+', i)]
             return auc[st].mean(), B[:, st].mean(1)
@@ -736,7 +692,6 @@ def main():
                          'boot_p': min(1.0, 2 * min((db <= 0).mean(), (db >= 0).mean()))})
     df_prim = pd.DataFrame(prim)
 
-    # 11. shranjevanje
     po_b = pd.concat([t.assign(znacilke=ime, auc=t['u'] / t['pari']) for ime, t in tabele.items()], ignore_index=True)
     rez.to_csv(os.path.join(out_dir, 'rezultati_auc.csv'), index=False)
     df_prim.to_csv(os.path.join(out_dir, 'primerjave.csv'), index=False)

@@ -1,13 +1,6 @@
-"""Sliki 1 in 2 v Uvodu: shema modela TRIM s postopkom napovedi in shema metode scFEA.
+"""Sheme za Uvod: model TRIM in metoda scFEA (diploma/slike/shema_trim.png, shema_scfea.png).
 
-Obe sta lastni poenostavljeni shemi, prirejeni po He in sod. (2026) oziroma Alghamdi in sod. (2021).
-
-Zagon iz korena repozitorija:
-    python diploma/skripte/slika_sheme_uvod.py
-
-Izhod:
-    diploma/slike/shema_trim.png
-    diploma/slike/shema_scfea.png
+Lastni poenostavljeni shemi po He in sod. (2026) in Alghamdi in sod. (2021).
 """
 from __future__ import annotations
 
@@ -79,7 +72,6 @@ def shema_trim(plt):
     s, v = 16.0, 10.6
     fig, ax = platno(plt, s, v)
 
-    # A: zgradba modela
     crka(ax, 0.1, 10.25, 'A', 'zgradba modela in učenje')
     yr, yt, h = 7.75, 5.55, 1.15
     okvir(ax, 0.2, yr, 2.3, h, 'RNA\n(100 komponent\nPCA)', RNA, fs=7.2)
@@ -88,7 +80,6 @@ def shema_trim(plt):
     trapez(ax, 3.0, yt - 0.1, 2.0, h + 0.2, 'kodirnik\nTCR', TCR)
     puscica(ax, 2.5, yr + h / 2, 3.0, yr + h / 2)
     puscica(ax, 2.5, yt + h / 2, 3.0, yt + h / 2)
-    # latentni prostor
     xl, yl, wl, hl = 5.7, 6.25, 3.0, 1.75
     okvir(ax, xl, yl, wl, hl, '', ROB)
     ax.text(xl + wl / 2, yl + hl - 0.3, 'skupni latentni prostor', ha='center', va='center', fontsize=7.5)
@@ -105,14 +96,12 @@ def shema_trim(plt):
     okvir(ax, 11.9, yt, 3.9, h, 'vektorji TCR: isti klon blizu,\nrazlični kloni narazen', TCR)
     puscica(ax, 11.4, yr + h / 2, 11.9, yr + h / 2)
     puscica(ax, 11.4, yt + h / 2, 11.9, yt + h / 2)
-    # pogoji
     xp, yp, wp, hp = 3.3, 9.3, 9.4, 0.75
     okvir(ax, xp, yp, wp, hp, 'pogoji: bolnik, tkivo (kri ali tumor), čas (pred zdravljenjem ali po njem)', SIVA,
           fs=7.2, ls='--')
     for x in (4.0, 10.4):
         puscica(ax, x if x < 5 else x, yp, x, yr + h + 0.1, barva=SIVA, ls='--', lw=0.8)
 
-    # B: napoved
     ax.plot([0.2, 15.8], [4.75, 4.75], color='#e4e3df', lw=0.8)
     crka(ax, 0.1, 4.35, 'B', 'napoved ekspanzije za izpuščenega bolnika')
     yb, hb = 1.15, 2.45
@@ -128,7 +117,6 @@ def shema_trim(plt):
         if i < len(koraki) - 1:
             xn = koraki[i + 1][0]
             puscica(ax, x + w, yb + hb / 2, xn, yb + hb / 2)
-    # psevdokloni: ikona
     x4, w4 = koraki[3][0], koraki[3][1]
     ax.text(x4 + w4 / 2, yb + hb - 0.32, 'psevdokloni\ngeneriranih TCR', ha='center', va='top', fontsize=7.3,
             linespacing=1.3)
@@ -154,7 +142,6 @@ def shema_scfea(plt):
     s, v = 16.0, 7.4
     fig, ax = platno(plt, s, v)
 
-    # A: modulni graf
     crka(ax, 0.1, 7.05, 'A', 'metabolni moduli in presnovki')
     r = 0.55
 
@@ -190,11 +177,9 @@ def shema_scfea(plt):
     ax.text(0.2, 0.6, '168 modulov, povezanih prek 70 presnovkov', fontsize=7.0, ha='left', va='center',
             color=ROB)
 
-    # B: ocena fluksa enega modula
     ax.plot([8.75, 8.75], [0.3, 7.1], color='#e4e3df', lw=0.8)
     crka(ax, 9.0, 7.05, 'B', 'ocena fluksa skozi modul 3')
     okvir(ax, 9.1, 3.6, 2.1, 2.2, 'izražanje\ngenov modula\nv celici $i$\n(PDHA1, PDHB,\nDLAT, DLD)', RNA, fs=7.0)
-    # majhna nevronska mreza
     plasti = [(11.95, [4.2, 4.7, 5.2]), (12.75, [3.95, 4.45, 4.95, 5.45]), (13.55, [4.45, 4.95])]
     for (x0, ys0), (x1, ys1) in zip(plasti[:-1], plasti[1:]):
         for y0 in ys0:

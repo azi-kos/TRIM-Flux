@@ -1,28 +1,10 @@
 #!/usr/bin/env python3
-"""Učenje TRIM samo z vejo TCR (različica tcr, brez RNA in fluksov): ablacija napovedi klonske ekspanzije.
+"""Učenje TRIM samo z vejo TCR (različica tcr, brez RNA in fluksov).
 
-Vprašanje (Aljaž, 7. 12. 2026): koliko napovedi klonske ekspanzije modela TRIM ostane, če model vidi samo TCR.
-Model, izgube, hiperparametri, delitev (izpuščeni bolnik, njegove celice krvi pred zdravljenjem ostanejo v učni
-množici) in semena so enaki kot v notebooks/03_trim*.ipynb in trim_gem.py. Razlika je samo, da ima generator eno
-vejo: enkoder in dekoder TCR ter MLP za vložitve pogojev iz TCR. Izgube so KL, kontrastni izgubi TCR (isti klon
-blizu, različna klona vsaj delta_contrastive narazen) in norma vložitev; skupna izguba je njihovo povprečje, kot v
-notebooks_flux/03_trim_flux.ipynb, kjer je veja manj kot v rna_flux_tcr. Loader premeša indekse učnih celic z
-np.random pred vsem drugim, zato sta paket learn_emb in vrstni red paketov pri istem semenu enaka kot pri rna_tcr
-(preizkus: --preveri-paket).
-
-Vhod modela je vložitev TCR iz avtokodirnika (tcr_ae/step_50100/data_tcr.pkl), ki je enaka za vse celice z istim
-zaporedjem TCR, in vložitve pogojev (tkivo, faza, bolnik). Model torej ne vidi ničesar, kar bi celice istega klona
-v istem pogoju razlikovalo; številčnost klona lahko »vidi« le prek števila enakih vhodov.
-
-Po učenju (kot zvezek 03) izračuna z celic izpuščenega bolnika (recon_tcr_z), napovedi TCR iz z ~ N(0, I) in prag
-psevdoklonov (get_pseudoclones) ter zapiše model.pth, model_step10000.pth, model_step20000.pth, preds.npz, args.txt,
-losses.pkl, heldout_meta.json in dnevnik.txt v <izhod>/P{bolnik}/seed{seme}/tcr/. Ekspanzijo nato oceni
-ekspanzija_mc.py (postopek iz zvezka 04, večkrat ponovljen).
+Drugo je enako kot v notebooks/03_trim.ipynb. Ekspanzijo nato oceni ekspanzija_mc.py.
 
 Zagon:
-  python trim_tcr.py --podatki /content/podatki --bolnik 23 --seme 0 --izhod /content/tcr/runs
-Mapa --podatki: data_labels.pkl in tcr_ae/step_50100/data_tcr.pkl. Za branje data_labels.pkl potrebuje
-pandas >= 2.3. Z --vmesno (privzeto vsakih 1000 korakov) shranjuje vmesno.pt, z --nadaljuj nadaljuje po prekinitvi.
+  python trim_tcr.py --podatki <mapa> --bolnik 23 --seme 0 --izhod <runs>
 """
 import argparse
 import json
@@ -38,7 +20,7 @@ import torch.nn.functional as F
 
 SKRIPTE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SKRIPTE)
-import trim_gem as tg  # noqa: E402  (Loader, Generator, Skupine, get_pseudoclones, nastavitve iz zvezka)
+import trim_gem as tg
 
 VARIANTA = 'tcr'
 VEJE = ['tcr']
@@ -61,7 +43,6 @@ def nalozi(podatki):
     assert x_tcr.shape[0] == x_label.shape[0], (x_tcr.shape, x_label.shape)
     assert (x_label[:, col['tcr']] != tg.ID_NULL_TCR).all(), 'nekatere celice nimajo TCR'
     assert np.isfinite(x_tcr).all(), 'vložitve TCR imajo neveljavne vrednosti'
-    # opis vhoda: koliko različnih vložitev je glede na število klonov (CDR3β)
     kloni = x_label[:, col['tcr']]
     _, prva = np.unique(kloni, return_index=True)
     n_vlozitev = len(np.unique(np.round(x_tcr.astype(np.float64), 6), axis=0))

@@ -1,36 +1,11 @@
 #!/usr/bin/env python3
-"""Učenje TRIM s tretjo vejo iz značilk celic (privzeto podsistemi Human-GEM), kot notebooks_rnaflux/03_trim_rnaflux.ipynb.
+"""Učenje TRIM s tretjo vejo iz podsistemov Human-GEM (različica rna_gem_tcr).
 
-Korak 2 načrta »Načrt: ali tretja veja izboljša napoved RNA« (Claude Doc, 1. 12. 2026). Različica rna_gem_tcr ima
-namesto fluksov scFEA (168 modulov) 106 podsistemov Human-GEM, omejenih na reakcije celic T
-(preizkus_gem.py: vse_celice/data_gem_podsistemi_T.pkl). Model, izgube, hiperparametri, delitev (izpuščeni bolnik,
-njegove celice krvi pred zdravljenjem ostanejo v učni množici) in semena so enaki kot v zvezku, zato je primerjava z
-rna_tcr in rna_flux_tcr poštena.
-
-Razlike od zvezka (na izid učenja ne vplivajo, razen zadnje točke, ki doda le vmesna stanja):
-  - tretja veja dobi datoteko --tretja (celice × značilke, vrstice poravnane z data_labels.pkl), z-standardizirano
-    po stolpcih kot fluksi. Ime veje je --veja (privzeto gem), zato so uteži encoder_gem, decoder_gem in
-    mlp_patient_embeddings_gem, ključi v preds.npz pa preds_gem, recon_gem_z in learn_emb_batch_x_gem;
-  - RNA PCA se prebere iz data_rna_pca.pkl (tudi zvezek ga ob obstoječem predpomnilniku prebere od tam);
-  - brez UMAP in slik (UMAP ne porabi generatorja numpy, kar potrjuje ponovljen paket learn_emb v napoved_rna.py);
-  - hitrejši izračun istih količin: povprečja vložitev po vnaprej znanih skupinah (paket learn_emb je fiksen) namesto
-    groupby_mean z unique in .tolist() v vsakem koraku, maska diagonale za kontrastno izgubo enkrat namesto
-    torch.eye(4096).to(device) v vsakem koraku, preverba NaN v gradientih z eno sinhronizacijo, napovedi brez
-    grafa gradientov. Z --preveri-zvezek skripta na istih podatkih požene še kodo iz zvezka in primerja izgube in
-    uteži (na CPU se ujemajo do zaokrožitve);
-  - vmesno stanje (model, optimizator, položaj nalagalnika, generatorji naključnih števil) vsakih --vmesno korakov
-    v vmesno.pt. Z --nadaljuj se učenje po prekinitvi runtime nadaljuje od tam.
-
-Izhod (enak kot v zvezku, v <izhod>/P{bolnik}/seed{seme}/rna_{veja}_tcr/): model.pth, model_step10000.pth,
-model_step20000.pth, preds.npz, args.txt, losses.pkl, heldout_meta.json, ter {veja}_standardize.pkl in dnevnik.txt.
-Kot v zvezku se zanka izvede za koraka 1 … training_steps + 1; model_step20000.pth je stanje po koraku 20000,
-model.pth po zadnjem koraku.
+Model, izgube, hiperparametri in delitev so enaki kot v notebooks_rnaflux/03_trim_rnaflux.ipynb, le namesto
+168 modulov scFEA dobi 106 podsistemov Human-GEM. Z --nadaljuj nadaljuje po prekinitvi.
 
 Zagon:
-  python trim_gem.py --podatki /content/podatki --tretja /content/podatki/data_gem_podsistemi_T.pkl \
-      --bolnik 24 --seme 0 --izhod /content/runs
-Mapa --podatki: data_rna_pca.pkl, data_labels.pkl, df_all_tcrs.pkl, tcr_ae/step_50100/data_tcr.pkl.
-Za branje data_labels.pkl potrebuje pandas >= 2.3.
+  python trim_gem.py --podatki <mapa> --tretja <data_gem_podsistemi_T.pkl> --bolnik 24 --seme 0 --izhod <runs>
 """
 import argparse
 import hashlib
@@ -47,7 +22,6 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-# --- konfiguracija iz zvezka 03_trim_rnaflux ----------------------------------------------------------------------
 TCR_KORAK = 50100
 NASTAVITVE = dict(training_steps=20000, batch_size=4096, n_learn_emb_sample=5120, lr=0.001, print_every=100,
                   save_every=10000, n_channels_base=2048, dimz=1024, dim_state_embedding=128, lambda_kl=15,
@@ -82,7 +56,6 @@ def md5(pot):
     return h.hexdigest()
 
 
-# --- pomožni razredi in funkcije (kot v zvezku) ---------------------------------------------------------------------
 class Loader(object):
     def __init__(self, data, shuffle=False):
         self.start = 0
@@ -194,7 +167,6 @@ class Skupine:
         return vsota.index_add(0, self.oznake, value) / self.stevec
 
 
-# --- učenje ---------------------------------------------------------------------------------------------------------
 def nalozi(args):
     t = time.time()
     oz = beri_pkl(os.path.join(args.podatki, 'data_labels.pkl'))
@@ -210,7 +182,7 @@ def nalozi(args):
         (x_rna.shape, x_tcr.shape, x_3.shape, x_label.shape)
     assert (x_label[:, col['tcr']] != ID_NULL_TCR).all(), 'nekatere celice nimajo TCR'
     assert np.isfinite(x_3).all(), 'tretja veja ima neveljavne vrednosti'
-    m3, s3 = x_3.mean(axis=0), x_3.std(axis=0) + 1e-8     # kot fluksi v zvezku
+    m3, s3 = x_3.mean(axis=0), x_3.std(axis=0) + 1e-8
     x_3 = (x_3 - m3) / s3
     log(f'Podatki: {x_label.shape[0]} celic, RNA {x_rna.shape[1]}, {args.veja} {x_3.shape[1]} '
         f'(z-standard, mean(x^2)={(x_3 ** 2).mean():.3f}), TCR {x_tcr.shape[1]}, {time.time() - t:.1f} s')
@@ -268,7 +240,6 @@ def uci(args, D, out, nast):
                 torch.index_select(G.prepost_embeddings_matrix, 0, lab[:, col['faza']]),
                 torch.index_select(G.patient_embeddings_matrix, 0, lab[:, col['bolnik']])]
 
-    # nadaljevanje po prekinitvi
     f_vmesno = os.path.join(out, 'vmesno.pt')
     i_iter, all_losses = 0, []
     if args.nadaljuj and os.path.exists(f_vmesno):
@@ -438,7 +409,6 @@ def napovedi_in_shrani(args, D, out, nast, G, opt, load_eval, le, mask_train, al
     log(f'Shranjeno v {out}: preds_rna {pr["rna"][mask_leave_out].shape}, thresh_fitted {thresh_fitted:.4f}')
 
 
-# --- primerjava s kodo iz zvezka (za preizkus na majhnih podatkih) --------------------------------------------------
 def preveri_zvezek(args, D, nast, n_korakov):
     """Požene izvirno zanko iz zvezka (groupby_mean, torch.eye, check_for_nan) in vrne izgube in uteži."""
     device = torch.device('cpu')

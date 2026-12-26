@@ -1,25 +1,7 @@
-"""Rezultati napovedi klonske ekspanzije iz zapisov zagonov.
-
-Bere results/logs/*.json (resnične oznake x_true in ocene y_score za vsako celico)
-in izračuna vse številke za poglavje Rezultati: AUC z DeLongovim 95-% intervalom zaupanja,
-povzetke po semenih, parne DeLongove teste med različicami in med semeni, metrike pri
-pragovih ter primerjavo z izhodiščnimi klasifikatorji. Nariše sliki z krivuljami ROC in z AUC po semenih.
+"""AUC napovedi klonske ekspanzije iz zapisov zagonov (results/logs), tabele in sliki za diplomo.
 
 Zagon iz korena repozitorija:
     python diploma/skripte/rezultati_napovedi.py
-
-Izhodi:
-    diploma/rezultati/auc_zagoni.csv        en zagon na vrstico
-    diploma/rezultati/auc_povzetek.csv      različica x bolnik (povprečje, razpon po semenih)
-    diploma/rezultati/delong_razlicice.csv  parni DeLongov test med različicami (isti bolnik, isto seme)
-    diploma/rezultati/delong_semena.csv     parni DeLongov test med semeni (ista različica, isti bolnik)
-    diploma/rezultati/pragovi.csv           metrike pri treh pragovih (iz zapisov)
-    diploma/rezultati/povzetek.json         številke, ki jih navaja besedilo
-    diploma/rezultati/tabele.md             tabele 2, 3 in 5 za poglavje Rezultati
-    diploma/slike/roc_izpusceni_bolniki.png  krivulje ROC (slika 4)
-    diploma/slike/auc_semena_izhodisca.png   AUC po semenih z intervali zaupanja in izhodišči (slika 5)
-
-Ničesar zunaj mape diploma/ ne spreminja.
 """
 from __future__ import annotations
 
@@ -40,7 +22,6 @@ SLIKE = os.path.join(KOREN, 'diploma', 'slike')
 
 RAZLICICE = ['rna_tcr', 'flux_tcr', 'rna_flux_tcr']
 IMENA = {'rna_tcr': 'RNA + TCR', 'flux_tcr': 'fluksi + TCR', 'rna_flux_tcr': 'RNA + fluksi + TCR'}
-# kategorične barve (prve tri reže preverjene palete; ločljive tudi pri barvni slepoti) + slog črte za črno-beli tisk
 BARVE = {'rna_tcr': '#2a78d6', 'flux_tcr': '#eb6834', 'rna_flux_tcr': '#1baf7a'}
 CRTE = {'rna_tcr': '-', 'flux_tcr': '--', 'rna_flux_tcr': ':'}
 OZNAKE = {'rna_tcr': 'o', 'flux_tcr': 's', 'rna_flux_tcr': '^'}
@@ -49,13 +30,8 @@ MEJA_TAU = 10 * 0.95 ** 50          # umerjanje praga se je ustavilo pri 50 pono
 Z95 = norm.ppf(0.975)
 
 
-# --------------------------------------------------------------------------- DeLong
 def delong(y: np.ndarray, ocene: np.ndarray):
-    """Hitri DeLongov algoritem (Sun in Xu, 2014) za k korelirano ocen na istih celicah.
-
-    y: 0/1 dolžine n; ocene: k x n. Vrne (AUC dolžine k, kovariančna matrika k x k).
-    Vezi dobijo povprečni rang, kar ustreza AUC iz sklearn.
-    """
+    """Hitri DeLongov algoritem (Sun in Xu, 2014) za k ocen na istih celicah."""
     ocene = np.atleast_2d(np.asarray(ocene, dtype=float))
     y = np.asarray(y).astype(bool)
     poz, neg = ocene[:, y], ocene[:, ~y]
@@ -83,7 +59,6 @@ def delong_par(y, a, b):
     return float(auc[0]), float(auc[1]), float(z), float(2 * norm.sf(abs(z)))
 
 
-# --------------------------------------------------------------------------- branje
 def preberi_zapise():
     zapisi = []
     for pot in sorted(glob.glob(os.path.join(LOGI, '*.json'))):
@@ -91,8 +66,7 @@ def preberi_zapise():
             d = json.load(f)
         d['_datoteka'] = os.path.basename(pot)
         zapisi.append(d)
-    # Zagon flux_tcr, bolnik 23, seme 0 je zapisan dvakrat (ponovitev za preverjanje ponovljivosti).
-    # V glavni analizi uporabimo PRVI zagon (najzgodnejši časovni žig), drugega samo za ponovljivost.
+    # flux_tcr P23 s0 je zapisan dvakrat: glavni je prvi, drugi je ponovitev
     zapisi.sort(key=lambda d: (d['variant'], d['heldout_patient'], d['seed'], d['timestamp']))
     videno = set()
     for d in zapisi:
@@ -102,7 +76,6 @@ def preberi_zapise():
     return zapisi
 
 
-# --------------------------------------------------------------------------- izračuni
 def tabela_zagonov(zapisi):
     vrstice = []
     for d in zapisi:
@@ -193,7 +166,6 @@ def tabela_pragov(zapisi):
     return pd.DataFrame(vrstice)
 
 
-# --------------------------------------------------------------------------- tabele za besedilo
 def st(x, dec=3):
     return f'{x:.{dec}f}'.replace('.', ',')
 
@@ -250,7 +222,6 @@ def tabele_md(df, povz, raz):
     return '\n'.join(vrst) + '\n'
 
 
-# --------------------------------------------------------------------------- slike
 def nastavi_matplotlib():
     import matplotlib
     matplotlib.use('Agg')
@@ -313,7 +284,6 @@ def slika_auc(df, plt, pot):
         ax.axhline(0.5, color='#a3a29b', lw=0.8, ls=(0, (2, 2)), zorder=1)
         for i, razl in enumerate(RAZLICICE):
             sub = glavni[(glavni.bolnik == bolnik) & (glavni.razlicica == razl)].sort_values('seme')
-            # najboljši izhodiščni klasifikator (največja AUC med šestimi) za to različico: siva vodoravna črta
             for _, r in sub.iterrows():
                 x = i + (r.seme - 1) * 0.2
                 ax.hlines(r.auc_najboljse_izhodisce, x - 0.08, x + 0.08, color='#52514e', lw=1.6, zorder=2)
@@ -335,7 +305,7 @@ def slika_auc(df, plt, pot):
               for r in RAZLICICE]
     rocice.append(Line2D([], [], color='#52514e', lw=1.6, label='najboljši izhodiščni klasifikator'))
     rocice.append(Line2D([], [], color='#a3a29b', lw=0.8, ls=(0, (2, 2)), label='naključno ugibanje'))
-    rocice = [rocice[i] for i in (0, 3, 1, 4, 2)]   # legenda se bere po vrsticah
+    rocice = [rocice[i] for i in (0, 3, 1, 4, 2)]
     fig.legend(handles=rocice, loc='lower center', ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.03),
                columnspacing=1.2, handlelength=1.8)
     fig.tight_layout(rect=(0, 0.13, 1, 1))
@@ -343,7 +313,6 @@ def slika_auc(df, plt, pot):
     plt.close(fig)
 
 
-# --------------------------------------------------------------------------- glavno
 def main():
     os.makedirs(IZHOD, exist_ok=True)
     os.makedirs(SLIKE, exist_ok=True)
@@ -386,7 +355,6 @@ def main():
 
     plt = nastavi_matplotlib()
     slika_roc(zapisi, plt, os.path.join(SLIKE, 'roc_izpusceni_bolniki.png'))
-    # Na sliki so intervali bootstrap po klonih (intervali_po_klonih.py), če so že izračunani; sicer DeLongovi.
     boot = os.path.join(IZHOD, 'intervali_po_klonih', 'zagoni.csv')
     df_slika = df
     if os.path.exists(boot):

@@ -25,12 +25,10 @@ meta = next(d for d in yaml.safe_load_all(meta_path.read_text(encoding="utf-8"))
 doc = Document(docx_path)
 body = doc.element.body
 
-# 1. Pandocov naslovni blok ven
 for p in list(doc.paragraphs):
     if p.style is not None and p.style.name in ("Title", "Subtitle", "Author", "Date"):
         p._p.getparent().remove(p._p)
 
-# 2. Naslovnici in izjava
 spol = str(meta.get("spol") or "").strip().lower()
 def g(m, z):
     """Moška / ženska oblika po polju spol v metadata.yaml; brez njega obe obliki kot v Vzorcu."""
@@ -45,7 +43,7 @@ mentor = meta.get("mentor", "")
 mentor_rod = meta.get("mentor-rodilnik") or mentor
 somentor = meta.get("somentor")
 
-new = []  # (besedilo, slog, presledek_pred_pt)
+new = []
 new += [("UNIVERZA V LJUBLJANI", "Naslovnica", 0),
         ("FAKULTETA ZA KEMIJO IN KEMIJSKO TEHNOLOGIJO", "Naslovnica", 0),
         ("DIPLOMSKO DELO", "Naslovnica vrsta dela", 230),
@@ -93,13 +91,11 @@ for text, style, before in new:
         p.paragraph_format.first_line_indent = Cm(-0.75)
     first.addprevious(p._p)
 
-# 3. + 4. Razdelki
 ZACETKI = {"Naslovnica zacetek", "Izjava naslov", "Naslov povzetka", "Naslov brez stevilke", "Heading 1"}
 final = body.find(qn("w:sectPr"))
 paras = [p for p in doc.paragraphs]
 starts = [p for i, p in enumerate(paras) if i > 0 and p.style is not None and p.style.name in ZACETKI]
 first_main = next(p for p in starts if p.style.name == "Heading 1")
-# del za vsakim razdelkom: ali je glavni (oštevilčen) in ali je prvi glavni
 order = [paras[0]] + starts
 is_main, seen = [], False
 for p in order:
@@ -131,11 +127,9 @@ for idx in range(len(order) - 1):
     brk = OxmlElement("w:p"); ppr = OxmlElement("w:pPr"); brk.append(ppr)
     ppr.append(make_sectpr(main, restart))
     order[idx + 1]._p.addprevious(brk)
-# zadnji razdelek = končni sectPr
 last = make_sectpr(is_main[-1], order[-1] is first_main)
 final.getparent().replace(final, last)
 
-# 5. Posodobi polja ob odprtju
 settings = doc.settings.element
 if settings.find(qn("w:updateFields")) is None:
     u = OxmlElement("w:updateFields"); u.set(qn("w:val"), "true")
@@ -148,7 +142,6 @@ if settings.find(qn("w:updateFields")) is None:
     anchor = next((el for el in settings if any(el.tag == qn(t) for t in after)), None)
     (anchor.addprevious(u) if anchor is not None else settings.append(u))
 
-# 6. Tabele z rezultati v 10 pt (seznam kratic ostane 12 pt), da široke tabele ne lomijo števil
 M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 n_tabel = 0
 for t in doc.tables:

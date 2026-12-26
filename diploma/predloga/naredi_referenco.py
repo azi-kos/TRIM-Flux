@@ -116,19 +116,16 @@ for name, size, bold, italic, before, after in (
     s = st.get(name.lower())
     font(s, size, bold, italic)
     para(s, before=before, after=after, line=1.15, align=L, keep=True)
-    s.paragraph_format.page_break_before = False  # nove strani (lihe) doda razdelki.py
+    s.paragraph_format.page_break_before = False
 
-# Neoštevilčeni naslovi prvega odseka (kot Heading 5 v Vzorcu): niso v kazalu.
 s = get_or_add("Naslov brez stevilke")
 font(s, 16, True, False)
 para(s, before=0, after=30, line=1.15, align=L, keep=True)
 
-# Naslov dela na strani s povzetkom (Navodila 2026, točka 2.7: velikost 12, krepko).
 s = get_or_add("Naslov povzetka")
 font(s, 12, True, False)
 para(s, before=0, after=12, line=1.15, align=L, keep=True)
 
-# Naslovnici in izjava o avtorstvu (Vzorec 2026: 16 pt sredinsko, »DIPLOMSKO DELO« 20 pt, izjava 18/16).
 for name, size, bold in (("Naslovnica", 16, False), ("Naslovnica zacetek", 16, False),
                          ("Naslovnica naslov dela", 16, True), ("Naslovnica vrsta dela", 20, False),
                          ("Izjava naslov", 18, True), ("Izjava podnaslov", 16, False)):
