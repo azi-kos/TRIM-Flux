@@ -1,0 +1,47 @@
+{
+ "opis": "Kontroli vzorcenja in obrnjenega casa ter ponovljivost premika klonov (13. 12. 2026).",
+ "nicelni_model": {
+  "skripta": "skripte/kontrola_vzorcenja.py",
+  "bolniki": 24,
+  "ponovitve": 1000,
+  "ekspandirani_kloni_opazeno": 177,
+  "ekspandirani_kloni_nicelni": 195,
+  "ekspandirani_kloni_nicelni_sd": 10,
+  "ekspandirani_kloni_ena_celica_opazeno": 67,
+  "ekspandirani_kloni_ena_celica_nicelni": 84,
+  "ekspandirani_kloni_ena_celica_nicelni_sd": 8,
+  "znacilno_ekspandirani_kloni": 10,
+  "znacilno_ekspandirani_kloni_ena_celica": 2,
+  "spearman_auc_nicelni_vs_razmerje_globin": 0.85,
+  "po_bolnikih": "nicelni_model.csv"
+ },
+ "obrnjen_cas": {
+  "skripta": "skripte/kontrola_simetrije.py",
+  "bolniki": 24,
+  "auc_naprej_ekspanzija": 0.922,
+  "auc_nazaj_krcenje": 0.919,
+  "razlika": 0.003,
+  "razlika_interval": [
+   -0.041,
+   0.049
+  ],
+  "model_naprej_na_nalogi_nazaj": 0.921,
+  "bolnik_23_naprej": 0.947,
+  "bolnik_23_nazaj": 0.947
+ },
+ "premik_klonov": {
+  "skripta": "skripte/premik_klonov.py",
+  "kloni": 257,
+  "stanje_klona_kosinus": {
+   "PC1-5": 0.86,
+   "PC1-10": 0.81,
+   "PC1-20": 0.7
+  },
+  "premik_klona_kosinus": {
+   "PC1-5": 0.06,
+   "PC1-10": 0.04,
+   "PC1-20": 0.04
+  },
+  "premesani_kloni_kosinus": 0.0
+ }
+}

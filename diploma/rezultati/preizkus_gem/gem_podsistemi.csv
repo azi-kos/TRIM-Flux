@@ -1,0 +1,216 @@
+podsistem,n_pravil,razlicica
+Acyl-CoA hydrolysis,8,splosni
+Acylglycerides metabolism,6,splosni
+"Alanine, aspartate and glutamate metabolism",16,splosni
+Amino sugar and nucleotide sugar metabolism,17,splosni
+Aminoacyl-tRNA biosynthesis,17,splosni
+Androgen metabolism,4,splosni
+Arachidonic acid metabolism,20,splosni
+Arginine and proline metabolism,28,splosni
+Ascorbate and aldarate metabolism,3,splosni
+Beta oxidation of branched-chain fatty acids (mitochondrial),6,splosni
+Beta oxidation of di-unsaturated fatty acids (n-6) (mitochondrial),7,splosni
+Beta oxidation of di-unsaturated fatty acids (n-6) (peroxisomal),5,splosni
+Beta oxidation of even-chain fatty acids (mitochondrial),10,splosni
+Beta oxidation of even-chain fatty acids (peroxisomal),7,splosni
+Beta oxidation of odd-chain fatty acids (mitochondrial),8,splosni
+Beta oxidation of phytanic acid (peroxisomal),8,splosni
+Beta oxidation of poly-unsaturated fatty acids (mitochondrial),5,splosni
+Beta oxidation of unsaturated fatty acids (n-7) (mitochondrial),5,splosni
+Beta oxidation of unsaturated fatty acids (n-7) (peroxisomal),4,splosni
+Beta oxidation of unsaturated fatty acids (n-9) (mitochondrial),5,splosni
+Beta oxidation of unsaturated fatty acids (n-9) (peroxisomal),4,splosni
+Beta-alanine metabolism,7,splosni
+Bile acid biosynthesis,24,splosni
+Bile acid recycling,6,splosni
+Biopterin metabolism,4,splosni
+Blood group biosynthesis,4,splosni
+Butanoate metabolism,10,splosni
+C5-branched dibasic acid metabolism,3,splosni
+Carnitine shuttle (endoplasmic reticular),5,splosni
+Carnitine shuttle (mitochondrial),6,splosni
+Carnitine shuttle (peroxisomal),4,splosni
+Cholesterol biosynthesis 1 (Bloch pathway),15,splosni
+Cholesterol biosynthesis 3 (Kandustch-Russell pathway),6,splosni
+Cholesterol metabolism,25,splosni
+Chondroitin / heparan sulfate biosynthesis,18,splosni
+Chondroitin sulfate degradation,8,splosni
+Cysteine and methionine metabolism,18,splosni
+Drug metabolism,12,splosni
+Eicosanoid metabolism,13,splosni
+Estrogen metabolism,10,splosni
+Ether lipid metabolism,8,splosni
+Fatty acid activation (cytosolic),3,splosni
+Fatty acid biosynthesis,14,splosni
+Fatty acid biosynthesis (even-chain),4,splosni
+Fatty acid biosynthesis (unsaturated),4,splosni
+Fatty acid elongation (even-chain),4,splosni
+Fatty acid elongation (odd-chain),6,splosni
+Fatty acid metabolism,5,splosni
+Fatty acid oxidation,66,splosni
+Folate metabolism,13,splosni
+Fructose and mannose metabolism,16,splosni
+Galactose metabolism,12,splosni
+Glutathione metabolism,11,splosni
+Glycerolipid metabolism,9,splosni
+Glycerophospholipid metabolism,35,splosni
+"Glycine, serine and threonine metabolism",24,splosni
+Glycolysis / Gluconeogenesis,27,splosni
+Glycosphingolipid biosynthesis-ganglio series,11,splosni
+Glycosphingolipid biosynthesis-globo series,5,splosni
+Glycosphingolipid biosynthesis-lacto and neolacto series,6,splosni
+Glycosphingolipid metabolism,12,splosni
+Glycosylphosphatidylinositol (GPI)-anchor biosynthesis,12,splosni
+Heparan sulfate degradation,9,splosni
+Histidine metabolism,10,splosni
+Inositol phosphate metabolism,40,splosni
+Keratan sulfate biosynthesis,7,splosni
+Keratan sulfate degradation,7,splosni
+Leukotriene metabolism,42,splosni
+Linoleate metabolism,3,splosni
+Lipoic acid metabolism,4,splosni
+Lysine metabolism,16,splosni
+Metabolism of other amino acids,9,splosni
+N-glycan metabolism,40,splosni
+Nicotinate and nicotinamide metabolism,17,splosni
+Nucleotide metabolism,45,splosni
+O-glycan metabolism,7,splosni
+Omega-3 fatty acid metabolism,17,splosni
+Omega-6 fatty acid metabolism,17,splosni
+Oxidative phosphorylation,6,splosni
+Pantothenate and CoA metabolism,9,splosni
+Pentose and glucuronate interconversions,8,splosni
+Pentose phosphate pathway,15,splosni
+Peptide metabolism,6,splosni
+"Phenylalanine, tyrosine and tryptophan biosynthesis",17,splosni
+Phosphatidylinositol phosphate metabolism,7,splosni
+Porphyrin metabolism,13,splosni
+Propanoate metabolism,11,splosni
+Prostaglandin biosynthesis,9,splosni
+Purine metabolism,46,splosni
+Pyrimidine metabolism,33,splosni
+Pyruvate metabolism,16,splosni
+ROS detoxification,4,splosni
+Retinol metabolism,12,splosni
+Riboflavin metabolism,3,splosni
+Serotonin and melatonin biosynthesis,4,splosni
+Sphingolipid metabolism,41,splosni
+Starch and sucrose metabolism,13,splosni
+Steroid metabolism,8,splosni
+Sulfur metabolism,8,splosni
+Terpenoid backbone biosynthesis,12,splosni
+Thiamine metabolism,4,splosni
+Tricarboxylic acid cycle and glyoxylate/dicarboxylate metabolism,22,splosni
+Tryptophan metabolism,8,splosni
+Tyrosine metabolism,7,splosni
+Ubiquinone synthesis,3,splosni
+"Valine, leucine, and isoleucine metabolism",21,splosni
+Vitamin B6 metabolism,4,splosni
+Vitamin E metabolism,9,splosni
+Xenobiotics metabolism,15,splosni
+Acyl-CoA hydrolysis,8,T
+Acylglycerides metabolism,6,T
+"Alanine, aspartate and glutamate metabolism",16,T
+Amino sugar and nucleotide sugar metabolism,17,T
+Aminoacyl-tRNA biosynthesis,17,T
+Androgen metabolism,4,T
+Arachidonic acid metabolism,19,T
+Arginine and proline metabolism,28,T
+Ascorbate and aldarate metabolism,3,T
+Beta oxidation of branched-chain fatty acids (mitochondrial),6,T
+Beta oxidation of di-unsaturated fatty acids (n-6) (mitochondrial),7,T
+Beta oxidation of even-chain fatty acids (mitochondrial),10,T
+Beta oxidation of even-chain fatty acids (peroxisomal),3,T
+Beta oxidation of odd-chain fatty acids (mitochondrial),8,T
+Beta oxidation of phytanic acid (peroxisomal),5,T
+Beta oxidation of poly-unsaturated fatty acids (mitochondrial),5,T
+Beta oxidation of unsaturated fatty acids (n-7) (mitochondrial),5,T
+Beta oxidation of unsaturated fatty acids (n-9) (mitochondrial),5,T
+Beta-alanine metabolism,7,T
+Bile acid biosynthesis,23,T
+Bile acid recycling,6,T
+Biopterin metabolism,4,T
+Blood group biosynthesis,4,T
+Butanoate metabolism,10,T
+C5-branched dibasic acid metabolism,3,T
+Carnitine shuttle (endoplasmic reticular),5,T
+Carnitine shuttle (mitochondrial),6,T
+Carnitine shuttle (peroxisomal),4,T
+Cholesterol biosynthesis 1 (Bloch pathway),15,T
+Cholesterol biosynthesis 3 (Kandustch-Russell pathway),6,T
+Cholesterol metabolism,25,T
+Chondroitin / heparan sulfate biosynthesis,17,T
+Chondroitin sulfate degradation,8,T
+Cysteine and methionine metabolism,18,T
+Drug metabolism,12,T
+Eicosanoid metabolism,13,T
+Estrogen metabolism,8,T
+Ether lipid metabolism,8,T
+Fatty acid activation (cytosolic),3,T
+Fatty acid biosynthesis,14,T
+Fatty acid biosynthesis (even-chain),4,T
+Fatty acid biosynthesis (unsaturated),4,T
+Fatty acid elongation (even-chain),4,T
+Fatty acid elongation (odd-chain),6,T
+Fatty acid metabolism,5,T
+Fatty acid oxidation,63,T
+Folate metabolism,13,T
+Fructose and mannose metabolism,16,T
+Galactose metabolism,11,T
+Glutathione metabolism,11,T
+Glycerolipid metabolism,9,T
+Glycerophospholipid metabolism,35,T
+"Glycine, serine and threonine metabolism",23,T
+Glycolysis / Gluconeogenesis,27,T
+Glycosphingolipid biosynthesis-ganglio series,10,T
+Glycosphingolipid biosynthesis-globo series,5,T
+Glycosphingolipid biosynthesis-lacto and neolacto series,6,T
+Glycosphingolipid metabolism,11,T
+Glycosylphosphatidylinositol (GPI)-anchor biosynthesis,12,T
+Heparan sulfate degradation,9,T
+Histidine metabolism,10,T
+Inositol phosphate metabolism,40,T
+Keratan sulfate biosynthesis,7,T
+Keratan sulfate degradation,7,T
+Leukotriene metabolism,39,T
+Linoleate metabolism,3,T
+Lipoic acid metabolism,4,T
+Lysine metabolism,16,T
+Metabolism of other amino acids,9,T
+N-glycan metabolism,40,T
+Nicotinate and nicotinamide metabolism,17,T
+Nucleotide metabolism,45,T
+O-glycan metabolism,7,T
+Omega-3 fatty acid metabolism,14,T
+Omega-6 fatty acid metabolism,14,T
+Oxidative phosphorylation,4,T
+Pantothenate and CoA metabolism,9,T
+Pentose and glucuronate interconversions,8,T
+Pentose phosphate pathway,15,T
+Peptide metabolism,6,T
+"Phenylalanine, tyrosine and tryptophan biosynthesis",17,T
+Phosphatidylinositol phosphate metabolism,7,T
+Porphyrin metabolism,13,T
+Propanoate metabolism,11,T
+Prostaglandin biosynthesis,9,T
+Purine metabolism,46,T
+Pyrimidine metabolism,33,T
+Pyruvate metabolism,16,T
+ROS detoxification,4,T
+Retinol metabolism,11,T
+Riboflavin metabolism,3,T
+Serotonin and melatonin biosynthesis,4,T
+Sphingolipid metabolism,39,T
+Starch and sucrose metabolism,13,T
+Steroid metabolism,8,T
+Sulfur metabolism,8,T
+Terpenoid backbone biosynthesis,12,T
+Thiamine metabolism,4,T
+Tricarboxylic acid cycle and glyoxylate/dicarboxylate metabolism,22,T
+Tryptophan metabolism,8,T
+Tyrosine metabolism,7,T
+Ubiquinone synthesis,3,T
+"Valine, leucine, and isoleucine metabolism",21,T
+Vitamin B6 metabolism,4,T
+Vitamin E metabolism,5,T
+Xenobiotics metabolism,12,T

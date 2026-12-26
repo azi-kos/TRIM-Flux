@@ -1,0 +1,77 @@
+{
+  "bolniki": {
+    "23": {
+      "n_celic": 1159,
+      "n_eksp_celic": 364,
+      "n_klonov": 634,
+      "n_eksp_klonov": 27,
+      "n_klonov_pred1": 548,
+      "n_eksp_klonov_pred1": 10
+    },
+    "24": {
+      "n_celic": 523,
+      "n_eksp_celic": 23,
+      "n_klonov": 497,
+      "n_eksp_klonov": 7,
+      "n_klonov_pred1": 475,
+      "n_eksp_klonov_pred1": 2
+    }
+  },
+  "n_boot": 2000,
+  "zagoni": [
+    "flux_tcr:P23:s0",
+    "flux_tcr:P23:s1",
+    "flux_tcr:P23:s2",
+    "flux_tcr:P24:s0",
+    "flux_tcr:P24:s1",
+    "flux_tcr:P24:s2",
+    "rna_flux_tcr:P23:s0",
+    "rna_flux_tcr:P23:s1",
+    "rna_flux_tcr:P23:s2",
+    "rna_flux_tcr:P24:s0",
+    "rna_flux_tcr:P24:s1",
+    "rna_flux_tcr:P24:s2",
+    "rna_gem_tcr:P23:s0",
+    "rna_gem_tcr:P23:s1",
+    "rna_gem_tcr:P23:s2",
+    "rna_gem_tcr:P24:s0",
+    "rna_gem_tcr:P24:s1",
+    "rna_gem_tcr:P24:s2",
+    "rna_tcr:P23:s0",
+    "rna_tcr:P23:s1",
+    "rna_tcr:P23:s2",
+    "rna_tcr:P24:s0",
+    "rna_tcr:P24:s1",
+    "rna_tcr:P24:s2",
+    "tcr:P23:s0",
+    "tcr:P23:s1",
+    "tcr:P23:s2",
+    "tcr:P24:s0",
+    "tcr:P24:s1",
+    "tcr:P24:s2"
+  ],
+  "viri_ocen": [
+    "/mnt/project-files/diploma-rezultati/trim_tcr/ocena_colab",
+    "/mnt/project-files/diploma-rezultati/trim_tcr/ocena_colab_druga",
+    "/mnt/project-files/diploma-rezultati/trim_tcr/ocena_gem_cpu"
+  ],
+  "izvirni_zapisi": [
+    "flux_tcr:P23:s0",
+    "flux_tcr:P23:s1",
+    "flux_tcr:P23:s2",
+    "flux_tcr:P24:s0",
+    "flux_tcr:P24:s1",
+    "flux_tcr:P24:s2",
+    "rna_flux_tcr:P23:s0",
+    "rna_flux_tcr:P23:s1",
+    "rna_flux_tcr:P23:s2",
+    "rna_flux_tcr:P24:s0",
+    "rna_flux_tcr:P24:s1",
+    "rna_flux_tcr:P24:s2",
+    "rna_tcr:P23:s0",
+    "rna_tcr:P23:s1",
+    "rna_tcr:P23:s2",
+    "rna_tcr:P24:s0",
+    "rna_tcr:P24:s1"
+  ]
+}
