@@ -1,3 +1,18 @@
+# TRIM-Flux
+
+Razširitev modela TRIM (He in sod., Nat Commun 2026) za diplomsko delo: napoved klonske ekspanzije limfocitov T pri bolnikih z rakom glave in vratu (GEO GSE200996) z RNA, TCR in metabolnimi fluksi (scFEA) oziroma podsistemi Human-GEM.
+
+- `notebooks/` — priprava podatkov, vložitev TCR, učenje TRIM (RNA + TCR) in ocena ekspanzije
+- `notebooks_flux/` — izbor bolnikov, fluksi scFEA, TRIM s fluksi in TCR
+- `notebooks_rnaflux/` — TRIM z RNA, fluksi in TCR
+- `results/` — nastavitve zagonov in zapisi ocen (`results/logs/`)
+- `diploma/` — besedilo diplome, skripte za analize in rezultati
+- `lab_diary.md` — dnevnik dela
+
+Spodaj je izvirni README modela TRIM.
+
+---
+
 # TRIM (TCR-RNA Integrating Model)
 
 Code for paper: Multimodal framework for the joint analysis of single-cell RNA and T cell receptor sequencing data predicts T cell response to cancer immunotherapy

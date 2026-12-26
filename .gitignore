@@ -17,3 +17,6 @@ gitignore/
 # TRIM rezultati - veliki modeli/napovedi (samo lokalno, reproducibilni iz seed treningov)
 *.pth
 *.npz
+
+# izhod gradnje diplome
+diploma/izhod/
