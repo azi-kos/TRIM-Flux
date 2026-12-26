@@ -2,7 +2,7 @@
 """Primerjava različice TRIM samo s TCR z ostalimi različicami in s številčnostjo klona (ablacija, 7. 12. 2026).
 
 Bere ocene iz ekspanzija_mc.py (ocene/*.npz: y za vsako ponovitev, oznaka x, klon, številčnost klona v krvi pred
-zdravljenjem) in izvirne zapise zagonov (results/logs/logs, ena ocena na zagon iz zvezka 04). Za bolnika 23 in 24:
+zdravljenjem) in izvirne zapise zagonov (results/logs, ena ocena na zagon iz zvezka 04). Za bolnika 23 in 24:
 
   1. zagoni: AUC na celicah (povprečje in sd čez ponovitve ocene), AUC povprečja rangov čez ponovitve, AUC znotraj
      klonov z eno celico pred zdravljenjem (pred = 1), na ravni klonov, delež celic z y > 0 in AUC iz izvirnega
@@ -19,7 +19,7 @@ Statistične funkcije so iz colab_preverba_klonov.ipynb (AUC z rangi, hitri DeLo
 izbirami klonov za vse ocene, zato so razlike parne).
 
 Zagon:
-  python primerjava_tcr.py --ocene <izhod ekspanzija_mc> [<še ena mapa> ...] --logi results/logs/logs --izhod <mapa>
+  python primerjava_tcr.py --ocene <izhod ekspanzija_mc> [<še ena mapa> ...] --logi results/logs --izhod <mapa>
 """
 import argparse
 import glob

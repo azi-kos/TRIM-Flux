@@ -11,7 +11,7 @@ baseline_expansion_prediction_single). Skripta zato AUC modela TRIM izračuna tu
 da ga lahko primerjamo z izhodiščnima klasifikatorjema na istih celicah.
 
 Potrebuje data_labels.pkl in df_all_tcrs.pkl (Drive: MyDrive/Diploma/data/processed; za branje pip install pyarrow)
-in zapise zagonov v results/logs/logs.
+in zapise zagonov v results/logs.
 
 Zagon iz korena repozitorija:
     PREVERBA_PROC=<mapa s pickli> python diploma/skripte/intervali_po_klonih.py
@@ -37,7 +37,7 @@ from scipy.stats import norm, rankdata
 
 KOREN = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PROC = os.environ.get('PREVERBA_PROC', '/content/drive/MyDrive/Diploma/data/processed')
-LOGI = os.environ.get('PREVERBA_LOGI', os.path.join(KOREN, 'results', 'logs', 'logs'))
+LOGI = os.environ.get('PREVERBA_LOGI', os.path.join(KOREN, 'results', 'logs'))
 IZHOD = os.path.join(KOREN, 'diploma', 'rezultati', 'intervali_po_klonih')
 N_BOOT, SEME = 2000, 0
 Z95 = norm.ppf(0.975)

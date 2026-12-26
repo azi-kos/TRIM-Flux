@@ -200,7 +200,7 @@ def main():
     ap.add_argument('--semena', type=int, nargs='+', default=[0, 1, 2])
     ap.add_argument('--ponovitve', type=int, default=PONOVITVE)
     ap.add_argument('--n-tock', type=int, default=N_TOCK)
-    ap.add_argument('--logi', default=None, help='izvirni zapisi zagonov (results/logs/logs) za primerjavo AUC')
+    ap.add_argument('--logi', default=None, help='izvirni zapisi zagonov (results/logs) za primerjavo AUC')
     ap.add_argument('--izhod', required=True)
     ap.add_argument('--naprava', default='cuda:0')
     ap.add_argument('--preskoci-obstojece', action='store_true', help='preskoči zagone, ki že imajo ocene/*.npz')

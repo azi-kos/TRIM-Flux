@@ -1,6 +1,6 @@
 """Rezultati napovedi klonske ekspanzije iz zapisov zagonov.
 
-Bere results/logs/logs/*.json (resnične oznake x_true in ocene y_score za vsako celico)
+Bere results/logs/*.json (resnične oznake x_true in ocene y_score za vsako celico)
 in izračuna vse številke za poglavje Rezultati: AUC z DeLongovim 95-% intervalom zaupanja,
 povzetke po semenih, parne DeLongove teste med različicami in med semeni, metrike pri
 pragovih ter primerjavo z izhodiščnimi klasifikatorji. Nariše sliki z krivuljami ROC in z AUC po semenih.
@@ -34,7 +34,7 @@ from scipy.stats import norm, rankdata, spearmanr
 from sklearn.metrics import roc_auc_score, roc_curve
 
 KOREN = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-LOGI = os.path.join(KOREN, 'results', 'logs', 'logs')
+LOGI = os.path.join(KOREN, 'results', 'logs')
 IZHOD = os.path.join(KOREN, 'diploma', 'rezultati')
 SLIKE = os.path.join(KOREN, 'diploma', 'slike')
 
